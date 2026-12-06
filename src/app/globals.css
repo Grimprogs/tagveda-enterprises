@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: #0A2342;
+  --color-navy-deep: #071930;
+  --color-navy-surface: #113057;
+  --color-gold: #D3AF3E;
+  --color-gold-hover: #C29D2E;
+  --color-slate-bg: #F3F5F8;
+  --color-ink: #172334;
+  --color-ink-muted: #4A586B;
+  --color-border-subtle: #DCE2EA;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #ffffff;
+  color: #172334;
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle architectural grid background helper */
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(211, 175, 62, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(211, 175, 62, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-arch-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(10, 35, 66, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 35, 66, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
