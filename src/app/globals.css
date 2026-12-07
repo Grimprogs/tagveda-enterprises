@@ -12,6 +12,7 @@
   --color-border-subtle: #DCE2EA;
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-playfair-display), Georgia, serif;
 }
 
 html {

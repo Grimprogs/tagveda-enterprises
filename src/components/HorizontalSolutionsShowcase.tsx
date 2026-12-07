@@ -421,7 +421,10 @@ export function HorizontalSolutionsShowcase() {
     SOLUTION_TABS.find((t) => t.id === activeId) ?? SOLUTION_TABS[0];
 
   return (
-    <section className="bg-white py-14 sm:py-18 border-b border-slate-200/80">
+    <section
+      id="solutions"
+      className="scroll-mt-20 bg-white py-14 sm:py-18 border-b border-slate-200/80"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealBlock className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-2xl space-y-2">
