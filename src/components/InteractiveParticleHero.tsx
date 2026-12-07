@@ -41,47 +41,46 @@ function createParticles(count: number): Particle[] {
     let ny = 0;
     let ambient = false;
     let color = goldPalette[i % goldPalette.length];
-    let radius = 0.85 + Math.random() * 1.15;
-    let alpha = 0.42 + Math.random() * 0.45;
+    let radius = 0.55 + Math.random() * 0.72;
+    let alpha = 0.4 + Math.random() * 0.45;
 
-    if (rChoice < 0.58) {
-      // Multi-lobed organic contour field inspired by sculpted particle waves
+    if (rChoice < 0.64) {
+      // Multi-lobed organic contour field inspired by sculpted pinpoint wave ridges
       const theta = Math.random() * Math.PI * 2;
       const lobe =
         1 +
-        0.15 * Math.cos(4 * theta + 0.35) +
-        0.08 * Math.sin(6 * theta - 0.5) +
+        0.16 * Math.cos(4 * theta + 0.35) +
+        0.09 * Math.sin(6 * theta - 0.5) +
         0.05 * Math.cos(2 * theta);
 
-      // Bias dots along flowing harmonic contour bands for visible wave ridges
-      const band = Math.floor(Math.random() * 4);
-      const bandBase = 0.52 + band * 0.14;
-      const radialJitter = (Math.random() - 0.5) * 0.17;
+      const band = Math.floor(Math.random() * 5);
+      const bandBase = 0.56 + band * 0.11;
+      const radialJitter = (Math.random() - 0.5) * 0.11;
       const r = (bandBase + radialJitter) * lobe;
 
       nx = Math.cos(theta) * r;
-      ny = Math.sin(theta) * r * 0.92;
-      if (band === 3) {
-        alpha = 0.55 + Math.random() * 0.4;
-        radius = 0.95 + Math.random() * 1.25;
+      ny = Math.sin(theta) * r * 0.88;
+      if (band >= 3) {
+        alpha = 0.52 + Math.random() * 0.42;
+        radius = 0.6 + Math.random() * 0.8;
       }
-    } else if (rChoice < 0.84) {
+    } else if (rChoice < 0.86) {
       // Inner pale-gold & ivory contour core
       const theta = Math.random() * Math.PI * 2;
-      const wave = 0.42 + 0.05 * Math.sin(3 * theta);
-      const r = Math.max(0.08, wave + (Math.random() - 0.5) * 0.24);
+      const wave = 0.46 + 0.05 * Math.sin(3 * theta);
+      const r = Math.max(0.14, wave + (Math.random() - 0.5) * 0.18);
       nx = Math.cos(theta) * r;
-      ny = Math.sin(theta) * r * 0.92;
+      ny = Math.sin(theta) * r * 0.88;
       color = corePalette[i % corePalette.length];
-      radius = 0.75 + Math.random() * 0.95;
-      alpha = 0.28 + Math.random() * 0.35;
+      radius = 0.5 + Math.random() * 0.65;
+      alpha = 0.28 + Math.random() * 0.32;
     } else {
       // Ambient field particles spread edge-to-edge so mouse motion reacts everywhere
       ambient = true;
       nx = Math.random();
       ny = Math.random();
-      radius = 0.7 + Math.random() * 1.1;
-      alpha = 0.2 + Math.random() * 0.38;
+      radius = 0.5 + Math.random() * 0.68;
+      alpha = 0.18 + Math.random() * 0.34;
     }
 
     particles.push({
@@ -123,7 +122,7 @@ export function InteractiveParticleHero() {
     let height = section.clientHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const particleCount = width < 640 ? 900 : 1450;
+    const particleCount = width < 640 ? 1400 : 2500;
     const particles = createParticles(particleCount);
 
     const pointer = {
@@ -197,10 +196,10 @@ export function InteractiveParticleHero() {
       pointer.parallaxX += (targetParallaxX - pointer.parallaxX) * 0.06;
       pointer.parallaxY += (targetParallaxY - pointer.parallaxY) * 0.06;
 
-      // Center sculpted field slightly around core content while filling viewport cleanly
+      // Center sculpted field cleanly around core content while filling viewport
       const centerX = width * 0.5;
-      const centerY = height * 0.52;
-      const cloudRadius = Math.min(width * 0.44, height * 0.54, 410);
+      const centerY = height * 0.5;
+      const cloudRadius = Math.min(width * 0.48, height * 0.58, 460);
       const interactionRadius = width < 640 ? 130 : 185;
       const interactionRadiusSq = interactionRadius * interactionRadius;
 
@@ -260,22 +259,22 @@ export function InteractiveParticleHero() {
         const drawX = targetX + p.ox;
         const drawY = targetY + p.oy;
 
-        // Dim very slight inner band directly behind central copy to maintain crisp contrast
+        // Keep dots slightly dimmer behind central copy/metrics so typography stays crisp
         const distFromTextCore = Math.hypot(
-          (drawX - centerX) / Math.max(width * 0.24, 1),
-          (drawY - height * 0.44) / Math.max(height * 0.2, 1)
+          (drawX - centerX) / Math.max(width * 0.28, 1),
+          (drawY - height * 0.49) / Math.max(height * 0.28, 1)
         );
-        const textMask = distFromTextCore < 1 ? 0.42 + 0.58 * distFromTextCore : 1;
+        const textMask = distFromTextCore < 1 ? 0.24 + 0.76 * distFromTextCore * distFromTextCore : 1;
 
-        const displaceBoost = Math.min(0.32, Math.hypot(p.ox, p.oy) * 0.012);
+        const displaceBoost = Math.min(0.35, Math.hypot(p.ox, p.oy) * 0.014);
         const twinkle = reducedMotion
           ? 1
-          : 0.82 + 0.18 * Math.sin(t * 1.4 + p.phase);
+          : 0.84 + 0.16 * Math.sin(t * 1.4 + p.phase);
 
         ctx.globalAlpha = Math.min(0.95, (p.alpha + displaceBoost) * textMask * twinkle);
         ctx.fillStyle = displaceBoost > 0.12 ? "#F5E29C" : p.color;
         ctx.beginPath();
-        ctx.arc(drawX, drawY, p.radius + displaceBoost * 1.1, 0, Math.PI * 2);
+        ctx.arc(drawX, drawY, p.radius + displaceBoost * 0.75, 0, Math.PI * 2);
         ctx.fill();
       }
 
