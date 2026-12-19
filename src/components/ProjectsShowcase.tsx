@@ -2,78 +2,24 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { ArchitectureView } from "./ArchitectureView";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowUpRight,
   ArrowRight,
-  ArrowDown,
   GitBranch,
   Workflow,
   X,
   ChevronDown,
-  Monitor,
-  Server,
-  Cpu,
-  Database,
-  Radio,
 } from "lucide-react";
 import {
   ENGINEERING_PROJECTS,
   PROJECT_CATEGORIES,
-  type ArchitectureTier,
   type EngineeringProject,
   type ProjectCategory,
 } from "@/lib/site-data";
 import { RevealBlock } from "@/components/MotionPrimitives";
 import { ProjectCardVisual } from "@/components/ProjectCardVisual";
-
-const TIER_META: Record<
-  ArchitectureTier,
-  {
-    label: string;
-    badgeClass: string;
-    iconBgClass: string;
-    borderClass: string;
-    Icon: typeof Monitor;
-  }
-> = {
-  client: {
-    label: "Client UI",
-    badgeClass: "bg-sky-50 text-sky-700 border-sky-200/80",
-    iconBgClass: "bg-sky-50 text-sky-700 border-sky-200/70",
-    borderClass: "border-slate-200",
-    Icon: Monitor,
-  },
-  api: {
-    label: "API / Logic",
-    badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
-    iconBgClass: "bg-indigo-50 text-indigo-700 border-indigo-200/70",
-    borderClass: "border-slate-200",
-    Icon: Server,
-  },
-  ai: {
-    label: "AI / ML",
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200/80",
-    iconBgClass: "bg-amber-50 text-amber-700 border-amber-200/70",
-    borderClass: "border-amber-200/80",
-    Icon: Cpu,
-  },
-  data: {
-    label: "Data / Store",
-    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
-    iconBgClass: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
-    borderClass: "border-slate-200",
-    Icon: Database,
-  },
-  edge: {
-    label: "Edge / Hardware",
-    badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
-    iconBgClass: "bg-slate-100 text-slate-700 border-slate-200/80",
-    borderClass: "border-slate-200",
-    Icon: Radio,
-  },
-};
 
 function formatDisplayHost(url: string): string {
   try {
@@ -139,7 +85,8 @@ export function ProjectsShowcase() {
 
   return (
     <section
-      id="projects" data-guide="Pick a category to narrow the projects. Open a diagram to see how a system works."
+      id="projects"
+      data-guide="Pick a category to narrow the projects. Open a diagram to see how a system works."
       className="bg-[#F8FAFC] py-18 sm:py-22 border-b border-slate-200/80"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -437,106 +384,25 @@ export function ProjectsShowcase() {
                 {activeDiagram.architecture.summary}
               </p>
 
-              {(activeDiagram.previewImage ||
-                activeDiagram.reelImages?.[0]) && (
-                <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
-                  <div className="relative h-36 w-full sm:h-44">
-                    <Image
-                      src={
-                        activeDiagram.previewImage ??
-                        activeDiagram.reelImages![0]
-                      }
-                      alt={`${activeDiagram.title} visual preview`}
-                      fill
-                      unoptimized
-                      className="object-cover object-top"
-                    />
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#071930]/90 via-[#071930]/50 to-transparent px-3.5 py-2">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#D3AF3E]">
-                        {activeDiagram.liveUrl
-                          ? "Production UI Snapshot"
-                          : "System Preview"}
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-200">
-                        {activeDiagram.stack.slice(0, 3).join(" · ")}
-                      </span>
-                    </div>
-                  </div>
+              <ArchitectureView project={activeDiagram} />
+              {activeDiagram.previewImage && (
+                <div className="mt-3 flex flex-wrap gap-4">
+                  {(
+                    activeDiagram.reelImages ?? [activeDiagram.previewImage]
+                  ).map((src, index) => (
+                    <a
+                      key={src}
+                      href={src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-900 underline underline-offset-4"
+                    >
+                      {index ? "Admin screenshot" : "View project preview"}
+                      <ArrowUpRight size={15} />
+                    </a>
+                  ))}
                 </div>
               )}
-
-              {/* Visual Architecture Diagram with Animated Data-Flow Connectors */}
-              <div
-                className="mt-6 rounded-xl border border-slate-200/90 bg-[#071930] p-5 text-white shadow-inner"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(to right, rgba(211, 175, 62, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(211, 175, 62, 0.05) 1px, transparent 1px)",
-                  backgroundSize: "24px 24px",
-                }}
-              >
-                <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-2.5">
-                  <span className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D3AF3E]">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-                    End-to-End Request &amp; Data Pipeline
-                  </span>
-                  <span className="font-mono text-[10px] text-slate-400">
-                    {activeDiagram.architecture.nodes.length} Active Tiers
-                  </span>
-                </div>
-
-                <div className="flex flex-col items-stretch gap-2.5 md:flex-row md:items-center">
-                  {activeDiagram.architecture.nodes.map((node, idx) => {
-                    const tier = TIER_META[node.tier];
-                    const Icon = tier.Icon;
-                    return (
-                      <div
-                        key={node.label}
-                        className="flex flex-1 flex-col items-center gap-2.5 md:flex-row"
-                      >
-                        <div className="relative w-full flex-1 rounded-lg border border-white/15 bg-[#0A2342]/95 p-4 shadow-sm transition-colors hover:border-[#D3AF3E]/60">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[10px] font-semibold text-[#D3AF3E]">
-                              0{idx + 1} · {tier.label}
-                            </span>
-                            <div
-                              className={`flex h-7 w-7 items-center justify-center rounded-md border ${tier.iconBgClass}`}
-                            >
-                              <Icon className="h-3.5 w-3.5" />
-                            </div>
-                          </div>
-                          <p className="mt-2.5 text-sm font-semibold text-white">
-                            {node.label}
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                            {node.detail}
-                          </p>
-                        </div>
-
-                        {idx < activeDiagram.architecture.nodes.length - 1 && (
-                          <div className="flex shrink-0 items-center justify-center">
-                            <svg
-                              className="hidden h-5 w-7 text-[#D3AF3E] md:block"
-                              viewBox="0 0 28 20"
-                              fill="none"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M2 10H24M24 10L18 4M24 10L18 16"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                            <ArrowDown className="h-4 w-4 text-[#D3AF3E] md:hidden" />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Stack & Direct Links */}
               <div className="mt-6 flex flex-col justify-between gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center">
                 <div className="flex flex-wrap gap-1.5">

@@ -14,11 +14,12 @@
   box-shadow: 0 6px 30px #03182f26;
 }
 .bot {
-  width: 76px;
-  height: 76px;
+  width: 118px;
+  height: 118px;
   border-radius: 50%;
+  overflow: hidden;
   position: relative;
-  background: radial-gradient(circle at 55% 35%, #204f80, #061932 72%);
+  background: radial-gradient(circle at 55% 35%, #eef7ff, #719dca 72%);
   border: 2px solid #f0c666;
   display: grid;
   place-items: center;
@@ -26,11 +27,11 @@
 }
 .bot canvas {
   position: absolute;
-  width: 130%;
+  width: 100%;
   max-width: none;
-  height: 130%;
+  height: 100%;
   bottom: 0;
-  left: -15%;
+  left: 0;
   pointer-events: none;
 }
 .bot canvas[data-ready] + svg {
@@ -38,7 +39,7 @@
 }
 .bubble {
   width: 290px;
-  max-width: calc(100vw - 115px);
+  max-width: calc(100vw - 175px);
   border: 1px solid #dae2ec;
   background: #fff;
   color: #102b4a;
@@ -92,11 +93,11 @@
     gap: 7px;
   }
   .bot {
-    width: 54px;
-    height: 54px;
+    width: 86px;
+    height: 86px;
   }
   .bubble {
-    max-width: calc(100vw - 81px);
+    max-width: calc(100vw - 112px);
     padding: 0 11px 10px;
     border-radius: 16px 16px 3px 16px;
   }
@@ -129,5 +130,32 @@
   }
   .guide[data-docked="true"] .tools button:hover {
     background: #1e4163;
+  }
+}
+
+.bot[aria-expanded="false"] {
+  width: 76px;
+  height: 76px;
+}
+@media (max-width: 850px) {
+  .bot[aria-expanded="false"] {
+    width: 58px;
+    height: 58px;
+  }
+}
+@media (max-width: 365px) {
+  .tools strong {
+    font-size: 0;
+  }
+  .tools strong:before {
+    content: "Guide";
+    font-size: 11px;
+  }
+  .bot {
+    width: 76px;
+    height: 76px;
+  }
+  .bubble {
+    max-width: calc(100vw - 102px);
   }
 }

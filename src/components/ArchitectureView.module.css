@@ -1,0 +1,123 @@
+.panel,
+.preview {
+  background:
+    repeating-linear-gradient(27deg, transparent 0 28px, #79caff10 28px 29px),
+    repeating-linear-gradient(-27deg, transparent 0 28px, #79caff10 28px 29px),
+    radial-gradient(ellipse at 50% 35%, #17467d, #061830 75%);
+  border-radius: 16px;
+  color: white;
+  overflow: hidden;
+  width: 100%;
+  container-type: inline-size;
+}
+.panel {
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid #45759b77;
+}
+.caption {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffda81;
+}
+.map {
+  display: block;
+  width: 100%;
+  max-width: 630px;
+  margin: 8px auto;
+}
+.flow {
+  animation: stream 1.6s linear infinite;
+}
+@keyframes stream {
+  to {
+    stroke-dashoffset: -72;
+  }
+}
+.node {
+  cursor: pointer;
+}
+.lift {
+  transition: transform 0.3s;
+}
+.node:hover .lift,
+.lift[data-active="true"] {
+  transform: translateY(-10px);
+  filter: drop-shadow(0 5px 8px #5acaff77);
+}
+.steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.steps button {
+  border: 1px solid #6183a7;
+  border-radius: 9px;
+  font-size: 13px;
+  min-height: 44px;
+  background: #102848;
+  color: #effaff;
+}
+.steps button[aria-pressed="true"] {
+  background: #ffda81;
+  color: #091e39;
+  font-weight: 700;
+}
+@container (width < 390px) {
+  .steps {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+  }
+}
+.info {
+  padding-top: 14px;
+  font-size: 14px;
+  color: #bbd7f3;
+  min-height: 82px;
+}
+.info strong {
+  display: block;
+  color: white;
+  font-size: 17px;
+}
+.preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16/9;
+  position: relative;
+  border-radius: 0;
+  perspective: 800px;
+  padding: 3%;
+}
+.preview > div {
+  position: relative;
+  width: 94%;
+  aspect-ratio: 16/9;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow:
+    0 4px #7499bd,
+    0 15px 28px #0006;
+  transform: rotateX(7deg) rotateY(-7deg);
+}
+.preview > * {
+  transition: transform 0.45s;
+}
+.preview:hover > *,
+.preview:focus-visible > * {
+  transform: rotateY(0) scale(1.05);
+}
+.preview img {
+  object-fit: contain;
+  background: white;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow {
+    animation: none;
+  }
+  .preview > *,
+  .lift {
+    transform: none !important;
+    transition: none;
+  }
+}

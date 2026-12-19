@@ -1,10 +1,18 @@
 "use client";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
-import { Bot, Volume2, Square, Minus, X } from "lucide-react";
+import { UserRound, Volume2, Square, Minus, X } from "lucide-react";
 import s from "./SiteGuide.module.css";
 
-function Avatar({ talking }: { talking: boolean }) {
+function Avatar({
+  talking,
+  letter,
+  ready,
+}: {
+  ready: () => void;
+  talking: boolean;
+  letter: React.RefObject<string>;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const active = useRef(talking);
   const repaint = useRef(() => {});
@@ -19,7 +27,9 @@ function Avatar({ talking }: { talking: boolean }) {
     let stopped = false,
       frame = 0,
       last = 0;
-    let model: ReturnType<typeof import("./guideModel").makeGuide> | undefined;
+    let model:
+      | Awaited<ReturnType<typeof import("./guideModel").makeGuide>>
+      | undefined;
     function tick(t: number) {
       frame = 0;
       if (!model || stopped) return;
@@ -27,9 +37,13 @@ function Avatar({ talking }: { talking: boolean }) {
         model.draw(
           motion.matches ? 0 : t / 1000,
           active.current && !motion.matches,
+          letter.current,
         );
         last = t;
-        el.dataset.ready = "true";
+        if (!el.dataset.ready) {
+          el.dataset.ready = "true";
+          ready();
+        }
       }
       if (active.current && !motion.matches) queue();
     }
@@ -39,9 +53,13 @@ function Avatar({ talking }: { talking: boolean }) {
     repaint.current = queue;
     motion.addEventListener("change", queue);
     import("./guideModel")
-      .then(({ makeGuide }) => {
+      .then(async ({ makeGuide }) => {
         if (stopped) return;
-        model = makeGuide(el);
+        model = await makeGuide(el);
+        if (stopped) {
+          model.dispose();
+          return;
+        }
         queue();
       })
       .catch(() => {
@@ -53,30 +71,39 @@ function Avatar({ talking }: { talking: boolean }) {
       cancelAnimationFrame(frame);
       model?.dispose();
     };
-  }, []);
+  }, [letter, ready]);
   return (
     <>
       <canvas ref={canvas} aria-hidden="true" />
-      <Bot size={34} />
+      <UserRound size={34} />
     </>
   );
 }
 
-function GuideText({ text, done }: { text: string; done: () => void }) {
+function GuideText({
+  text,
+  done,
+  letter,
+}: {
+  text: string;
+  done: () => void;
+  letter: React.RefObject<string>;
+}) {
   const [length, setLength] = useState(0);
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let i = 0;
     const timer = setInterval(() => {
-      i = reduced ? text.length : Math.min(i + 2, text.length);
+      i = reduced ? text.length : Math.min(i + 1, text.length);
+      letter.current = text[i - 1] || "";
       setLength(i);
       if (i === text.length) {
         clearInterval(timer);
         done();
       }
-    }, 38);
+    }, 35);
     return () => clearInterval(timer);
-  }, [text, done]);
+  }, [text, done, letter]);
   return (
     <p>
       <span className="sr-only">{text}</span>
@@ -90,8 +117,16 @@ function GuideText({ text, done }: { text: string; done: () => void }) {
 
 export function SiteGuide() {
   const path = usePathname();
-  const [docked, setDocked] = useState(false);
   const [message, setMessage] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const ready = useCallback(() => setLoaded(true), []);
+  useEffect(() => {
+    if (!message || loaded) return;
+    const id = setTimeout(ready, 1400);
+    return () => clearTimeout(id);
+  }, [message, loaded, ready]);
+  const letter = useRef("");
+  const [docked, setDocked] = useState(false);
   const [mode, setMode] = useState<"auto" | "mini" | "open" | "hidden">("auto");
   const [typing, setTyping] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -188,6 +223,10 @@ export function SiteGuide() {
     }
     const utterance = new SpeechSynthesisUtterance(message);
     utterance.lang = "en-IN";
+    letter.current = "";
+    utterance.onboundary = (event) => {
+      letter.current = message[event.charIndex] || "";
+    };
     speech.current = utterance;
     utterance.onend = utterance.onerror = () => {
       if (speech.current === utterance) {
@@ -206,7 +245,7 @@ export function SiteGuide() {
   }
   return (
     <aside data-docked={docked} aria-label="Tagveda guide" className={s.guide}>
-      {expanded && (
+      {expanded && loaded && (
         <div className={s.bubble} id="guide-message">
           <div className={s.tools}>
             <strong>Tagveda guide</strong>
@@ -233,7 +272,12 @@ export function SiteGuide() {
               <X size={17} />
             </button>
           </div>
-          <GuideText key={message} text={message} done={finish} />
+          <GuideText
+            letter={letter}
+            key={message}
+            text={message}
+            done={finish}
+          />
         </div>
       )}
       <button
@@ -243,7 +287,11 @@ export function SiteGuide() {
         aria-expanded={expanded}
         aria-label={expanded ? "Collapse guide" : "Open guide"}
       >
-        <Avatar talking={expanded && (typing || speaking)} />
+        <Avatar
+          ready={ready}
+          letter={letter}
+          talking={expanded && (typing || speaking)}
+        />
       </button>
     </aside>
   );
