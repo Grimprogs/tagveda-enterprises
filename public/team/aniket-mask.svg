@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<filter id="edge"><feGaussianBlur stdDeviation=".55"/></filter>
+<path fill="white" filter="url(#edge)" d="M75 102Q76 95 82 93L96 89V86Q93 83 93 79Q90 77 91 73L92 73C89 61 94 55 103 55C112 55 116 59 113 73L115 73Q115 77 112 79Q112 83 110 86L111 89L127 93Q132 95 134 103L149 140H59Z"/>
+</svg>

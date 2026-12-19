@@ -131,8 +131,12 @@ function GuideText({
   );
 }
 
-export function SiteGuide() {
+export function SiteGuide({ inline = false }: { inline?: boolean }) {
   const path = usePathname();
+  if ((path === "/about") !== inline) return null;
+  return <GuideContent inline={inline} path={path} />;
+}
+function GuideContent({ inline, path }: { inline: boolean; path: string }) {
   const [message, setMessage] = useState("");
   const [loaded, setLoaded] = useState(false);
   const ready = useCallback(() => setLoaded(true), []);
@@ -155,10 +159,10 @@ export function SiteGuide() {
   const [expired, setExpired] = useState("");
   const expanded = mode === "open" || (mode === "auto" && expired !== message);
   useEffect(() => {
-    if (!message || mode !== "auto" || speaking || typing) return;
+    if (inline || !message || mode !== "auto" || speaking || typing) return;
     const timer = setTimeout(() => setExpired(message), 5000);
     return () => clearTimeout(timer);
-  }, [message, mode, speaking, typing]);
+  }, [message, mode, speaking, typing, inline]);
   const finish = useCallback(() => setTyping(false), []);
   function stop() {
     if (speech.current) {
@@ -170,6 +174,20 @@ export function SiteGuide() {
   useEffect(() => {
     if (mode === "hidden") return;
     const main = document.querySelector("main")!;
+    if (inline) {
+      if (message) return;
+      const timer = window.setTimeout(() => {
+        setVoice(
+          "speechSynthesis" in window && "SpeechSynthesisUtterance" in window,
+        );
+        setTyping(true);
+        setMessage(
+          main.querySelector<HTMLElement>("[data-team]")?.dataset.guide ||
+            "Meet the team at Tagveda.",
+        );
+      }, 0);
+      return () => clearTimeout(timer);
+    }
     let pending = 0,
       frame = 0;
     function update() {
@@ -246,7 +264,7 @@ export function SiteGuide() {
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
     };
-  }, [path, message, mode]);
+  }, [path, message, mode, inline]);
   useEffect(
     () => () => {
       if (speech.current) window.speechSynthesis.cancel();
@@ -290,6 +308,7 @@ export function SiteGuide() {
   return (
     <aside
       ref={guide}
+      data-inline={inline}
       data-embedded={embedded}
       data-docked={docked}
       aria-label="Tagveda guide"

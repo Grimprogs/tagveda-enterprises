@@ -1,3 +1,4 @@
+import { Particles } from "./Particles";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
 import { SERVICES_OVERVIEW } from "@/lib/site-data";
@@ -20,6 +21,7 @@ export function ProductStory() {
       className={s.story}
       aria-label="What we build"
     >
+      <Particles />
       <div className={s.layout}>
         <ProductCanvas />
         <div className={s.copy}>

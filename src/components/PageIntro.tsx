@@ -1,3 +1,4 @@
+import { Particles } from "./Particles";
 import { IntroArt } from "./IntroArt";
 import type { ReactNode } from "react";
 export function PageIntro({
@@ -16,6 +17,7 @@ export function PageIntro({
       className="page-intro"
       data-guide={typeof children === "string" ? children : label}
     >
+      <Particles />
       <div className="shell">
         <p className="eyebrow">{label}</p>
         <h1>

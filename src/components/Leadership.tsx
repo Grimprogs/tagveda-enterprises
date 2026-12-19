@@ -1,4 +1,6 @@
 "use client";
+import { Particles } from "./Particles";
+import { SiteGuide } from "./SiteGuide";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -62,44 +64,62 @@ export function Leadership() {
   return (
     <>
       <section
-        className="shell band"
-        data-guide="Anurag leads product direction. Aniket leads engineering. Open their profiles to see what you can ask each of them."
+        className="band"
+        data-team=""
+        data-guide="Anurag plans what to build. Aniket designs how it works. Open either profile to learn more."
       >
-        <p className="eyebrow">Leadership</p>
-        <h2 className="display">The people behind Tagveda</h2>
-        <div className={s.people}>
-          {profiles.map(
-            ({ name, id, role, focus, icon: Icon, bio, details, ask }) => (
-              <article key={id}>
-                <div className={s.picture} data-person={id}>
-                  <span>
-                    <Icon size={18} />
-                    {focus}
-                  </span>
-                  <Image
-                    src={"/team/" + id + ".webp"}
-                    alt={name}
-                    width={id === "aniket" ? 200 : 800}
-                    height={id === "aniket" ? 200 : 800}
-                    unoptimized
-                  />
-                </div>
-                <div className={s.bio}>
-                  <h3>{name}</h3>
-                  <strong>{role}</strong>
-                  <p>{bio}</p>
-                  <details>
-                    <summary>More about {name.split(" ")[0]}</summary>
-                    <p>{details}</p>
-                    <blockquote>{ask}</blockquote>
-                    <Link href="/contact" className="inline-action">
-                      Discuss your project <ArrowUpRight size={17} />
-                    </Link>
-                  </details>
-                </div>
-              </article>
-            ),
-          )}
+        <Particles light />
+        <div className="shell">
+          <div className={s.intro}>
+            <div>
+              <p className="eyebrow">Leadership</p>
+              <h2 className="display">The people behind Tagveda</h2>
+            </div>
+            <div className={s.dock}>
+              <SiteGuide inline />
+            </div>
+          </div>
+          <div className={s.people}>
+            {profiles.map(
+              ({ name, id, role, focus, icon: Icon, bio, details, ask }) => (
+                <article key={id}>
+                  <div className={s.identity}>
+                    <div className={s.picture} data-person={id}>
+                      <Image
+                        src={"/team/" + id + ".webp"}
+                        alt={name}
+                        width={id === "aniket" ? 200 : 800}
+                        height={id === "aniket" ? 200 : 800}
+                        unoptimized
+                      />
+                    </div>
+                    <div>
+                      <span className={s.focus}>
+                        <Icon size={16} />
+                        {focus}
+                      </span>
+                      <h3>{name}</h3>
+                      <strong>{role}</strong>
+                    </div>
+                  </div>
+                  <div className={s.bio}>
+                    <p>{bio}</p>
+                    <details>
+                      <summary>More about {name.split(" ")[0]}</summary>
+                      <p>{details}</p>
+                      <blockquote>
+                        <b>Ask {name.split(" ")[0]}</b>
+                        {ask}
+                      </blockquote>
+                      <Link href="/contact" className="inline-action">
+                        Discuss your project <ArrowUpRight size={17} />
+                      </Link>
+                    </details>
+                  </div>
+                </article>
+              ),
+            )}
+          </div>
         </div>
       </section>
       <section className={s.cases} data-guide={need + " " + product}>

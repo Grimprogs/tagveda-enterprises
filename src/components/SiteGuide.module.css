@@ -215,3 +215,32 @@
     width: 70px;
   }
 }
+.guide[data-inline="true"] {
+  position: static;
+  z-index: auto;
+  flex: none;
+  width: min(100%, 400px);
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 148px;
+}
+.guide[data-inline="true"] .bubble {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  background: #f1f6fc;
+  border: 1px solid #dce6f0;
+  box-shadow: none;
+  border-radius: 18px 18px 4px 18px;
+}
+.guide[data-inline="true"] .bot {
+  flex: none;
+  width: clamp(76px, 21vw, 104px);
+  transition: none;
+}
+@media (max-width: 960px) {
+  .guide[data-inline="true"] {
+    justify-content: flex-start;
+  }
+}
