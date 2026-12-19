@@ -33,7 +33,14 @@ function Avatar({
     function tick(t: number) {
       frame = 0;
       if (!model || stopped) return;
-      if (t - last >= 40 || !active.current || motion.matches) {
+      if (
+        document.hidden ||
+        document.querySelector(
+          'dialog[open],[role="dialog"],nav[data-open="true"]',
+        )
+      )
+        return;
+      if (t - last >= 55 || !active.current || motion.matches) {
         model.draw(
           motion.matches ? 0 : t / 1000,
           active.current && !motion.matches,
@@ -51,6 +58,13 @@ function Avatar({
       if (!frame) frame = requestAnimationFrame(tick);
     }
     repaint.current = queue;
+    const visibility = new MutationObserver(queue);
+    visibility.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open", "data-open"],
+    });
+    document.addEventListener("visibilitychange", queue);
     motion.addEventListener("change", queue);
     import("./guideModel")
       .then(async ({ makeGuide }) => {
@@ -67,6 +81,8 @@ function Avatar({
       });
     return () => {
       stopped = true;
+      visibility.disconnect();
+      document.removeEventListener("visibilitychange", queue);
       motion.removeEventListener("change", queue);
       cancelAnimationFrame(frame);
       model?.dispose();
@@ -244,6 +260,8 @@ export function SiteGuide() {
     }
     const utterance = new SpeechSynthesisUtterance(message);
     utterance.lang = "en-IN";
+    utterance.rate = 0.98;
+    utterance.pitch = 1.06;
     letter.current = "";
     utterance.onboundary = (event) => {
       letter.current = message[event.charIndex] || "";

@@ -970,3 +970,35 @@ summary {
     transform: perspective(750px) rotateX(3deg) translateY(-5px);
   }
 }
+.pointer-light {
+  position: fixed;
+  pointer-events: none;
+  z-index: 10;
+  top: -185px;
+  left: -185px;
+  width: 370px;
+  height: 370px;
+  background: radial-gradient(circle, #4fa8ff1c, transparent 66%);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.page-intro,
+[data-product-story] {
+  position: relative;
+  isolation: isolate;
+}
+.page-intro:before,
+[data-product-story]:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: url(/contours.svg) center top/100% auto repeat-y;
+  opacity: 0.065;
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .pointer-light {
+    display: none;
+  }
+}

@@ -7,6 +7,7 @@ export function IntroArt({ variant }: { variant: string }) {
     const canvas = ref.current!,
       section = canvas.closest("section")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let lastDraw = 0;
     let stopped = false,
       frame = 0,
       x = 0,
@@ -16,6 +17,11 @@ export function IntroArt({ variant }: { variant: string }) {
       | undefined;
     function draw() {
       frame = 0;
+      if (performance.now() - lastDraw < 32) {
+        queue();
+        return;
+      }
+      lastDraw = performance.now();
       if (!model || stopped) return;
       const rect = section.getBoundingClientRect();
       if (rect.bottom <= 0) return;

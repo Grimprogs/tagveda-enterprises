@@ -179,29 +179,3 @@ export function ProjectReels({
     </div>
   );
 }
-
-export function ProjectCardVisual({
-  project,
-}: {
-  project: EngineeringProject;
-}) {
-  const src = project.previewImage?.replace(".webp", ".jpg");
-  if (!src) return null;
-  return (
-    <a
-      className={s.thumb}
-      href={project.liveUrl || src}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={"Open " + project.title}
-    >
-      <Image
-        src={src}
-        width={640}
-        height={360}
-        alt={project.title + " preview"}
-        unoptimized
-      />
-    </a>
-  );
-}

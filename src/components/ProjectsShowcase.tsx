@@ -1,4 +1,5 @@
 "use client";
+import { ProjectPreview } from "./ProjectPreview";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -19,10 +20,7 @@ import {
   type ProjectCategory,
 } from "@/lib/site-data";
 import { RevealBlock } from "@/components/MotionPrimitives";
-import {
-  ProjectReels,
-  ProjectCardVisual,
-} from "@/components/ProjectCardVisual";
+import { ProjectReels } from "@/components/ProjectCardVisual";
 
 function formatDisplayHost(url: string): string {
   try {
@@ -171,12 +169,11 @@ export function ProjectsShowcase() {
             })}
           </div>
         </div>
-        <motion.div layout className="mt-6 divide-y divide-slate-300">
+        <motion.div className="mt-6 divide-y divide-slate-300">
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project, idx) => (
               <motion.article
                 key={project.id}
-                layout
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98 }}
@@ -187,13 +184,7 @@ export function ProjectsShowcase() {
                 }}
                 className="grid gap-5 py-8 items-center md:grid-cols-[28%_1fr] lg:grid-cols-[24%_1fr_28%] lg:gap-9"
               >
-                {project.previewImage ? (
-                  <ProjectCardVisual project={project} />
-                ) : (
-                  <div className="text-3xl font-semibold tracking-tight text-slate-400">
-                    /{String(idx + 1).padStart(2, "0")}
-                  </div>
-                )}
+                <ProjectPreview project={project} />
                 <div>
                   <span className="text-xs font-semibold text-[#805f12]">
                     {project.category}

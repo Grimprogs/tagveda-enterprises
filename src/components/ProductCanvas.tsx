@@ -9,6 +9,7 @@ export function ProductCanvas() {
     const canvas = ref.current!;
     const stage = canvas.closest("section")!;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let lastDraw = 0;
     let stopped = false,
       frame = 0;
     let x = 0,
@@ -24,6 +25,11 @@ export function ProductCanvas() {
       | undefined;
     function update() {
       frame = 0;
+      if (performance.now() - lastDraw < 32) {
+        queue();
+        return;
+      }
+      lastDraw = performance.now();
       if (!model) return;
       const bounds = stage.getBoundingClientRect();
       if (bounds.bottom < 0 || bounds.top > innerHeight) return;

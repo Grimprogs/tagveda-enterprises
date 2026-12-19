@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/PageIntro";
-import Link from "next/link";
-import { COMPANY } from "@/lib/site-data";
+import { Leadership } from "@/components/Leadership";
+
 import { ContactBanner } from "@/components/ContactBanner";
-import { ArrowUpRight } from "lucide-react";
+
 export const metadata: Metadata = {
   title: "About Us",
   description:
@@ -43,35 +43,11 @@ export default function AboutPage() {
         businesses. Our work ranges from managing team tasks to analysing live
         camera feeds.
       </PageIntro>
-      <section className="shell band split-page" data-guide="Anurag Gupta and Aniket Patil lead our software team in Navi Mumbai.">
-        <div>
-          <p className="eyebrow">Leadership</p>
-          <h2 className="display">Meet the team</h2>
-          <Link className="inline-action" href="/#projects">
-            Explore our work <ArrowUpRight size={18} />
-          </Link>
-        </div>
-        <div className="team">
-          {[
-            [COMPANY.ceo, "Chief Executive Officer"],
-            [COMPANY.cto, "Chief Technology Officer"],
-          ].map(([name, role]) => (
-            <article key={name}>
-              <span aria-hidden="true">
-                {name
-                  .split(" ")
-                  .map((word) => word[0])
-                  .join("")}
-              </span>
-              <div>
-                <h3>{name}</h3>
-                <p>{role}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="soft" data-guide="We start by understanding how your team works before choosing the technology.">
+      <Leadership />
+      <section
+        className="soft"
+        data-guide="We start by understanding how your team works before choosing the technology."
+      >
         <div className="shell band">
           <p className="eyebrow">Working together</p>
           <h2 className="display">How we make decisions</h2>

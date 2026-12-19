@@ -1,0 +1,4 @@
+Anurag by pixiv VRoid Project
+Source: https://github.com/Grimprogs/devinterviewbot/blob/12818e89413353f037d8d3c0a3897234585d5a98/public/Anurag.vrm
+VRM Public License 1.0: https://vrm.dev/licenses/1.0/
+Adapted for Tagveda with compressed geometry, reduced textures and a subset of facial expressions. The original model permits commercial use, modification and redistribution with attribution.

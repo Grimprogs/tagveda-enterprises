@@ -1,7 +1,12 @@
+import { PointerLight } from "@/components/PointerLight";
 import { SiteGuide } from "@/components/SiteGuide";
 import { BrandLoader } from "@/components/BrandLoader";
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono, Playfair_Display } from "next/font/google";
+import {
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+  Playfair_Display,
+} from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -32,7 +37,8 @@ const playfairDisplay = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "TAGVEDA ENTERPRISES | IT Services, Web Development & AI Solutions",
+    default:
+      "TAGVEDA ENTERPRISES | IT Services, Web Development & AI Solutions",
     template: "%s | TAGVEDA ENTERPRISES",
   },
   description:
@@ -150,7 +156,10 @@ export default function RootLayout({
         />
         <BrandLoader intro />
         <Header />
-        <main id="content" className="flex-1 min-w-0">{children}</main>
+        <PointerLight />
+        <main id="content" className="flex-1 min-w-0">
+          {children}
+        </main>
         <Footer />
         <SiteGuide />
       </body>

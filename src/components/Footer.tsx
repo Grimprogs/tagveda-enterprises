@@ -4,7 +4,10 @@ import { ArrowUp, ArrowUpRight } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="base" data-guide="You can call or email Tagveda directly using the links here.">
+    <footer
+      className="base"
+      data-guide="You can call or email Tagveda directly using the links here."
+    >
       <div className="shell">
         <div className="foot-grid">
           <div>
@@ -37,6 +40,7 @@ export function Footer() {
         </div>
         <div className="credits">
           <span>© {new Date().getFullYear()} Tagveda Enterprises</span>
+          <a href="/guide/credits.txt">Avatar by pixiv VRoid Project</a>
           <Link href="/privacy-policy">Privacy policy</Link>
           <Link href="/terms">Terms of service</Link>
           <a href="#content">

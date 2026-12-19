@@ -36,7 +36,7 @@ export function createModel(canvas, variant = "stack") {
   const group = new T.Group();
   scene.add(group);
   function box(parent, w, h, d, r, mat, x = 0, y = 0, z = 0) {
-    const m = new T.Mesh(new RoundedBoxGeometry(w, h, d, 6, r), mat);
+    const m = new T.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
     m.position.set(x, y, z);
     parent.add(m);
     return m;
@@ -134,7 +134,7 @@ export function createModel(canvas, variant = "stack") {
   function draw(p, x = 0, y = 0) {
     if (size !== canvas.clientWidth) {
       size = canvas.clientWidth;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25, 760 / size));
       renderer.setSize(size, size, false);
     }
     group.rotation.set(
