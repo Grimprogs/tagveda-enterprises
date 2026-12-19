@@ -1,0 +1,115 @@
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+
+export function createModel(canvas) {
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+  });
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(30, 1, 0.1, 60);
+  camera.position.set(0, 0, 12);
+  // Studio light panels reflected in the polished edges
+  const env = document.createElement("canvas");
+  env.width = 1024;
+  env.height = 512;
+  const ctx = env.getContext("2d");
+  ctx.fillStyle = "#253973";
+  ctx.fillRect(0, 0, 1024, 512);
+  for (const [x, y, w, h, color] of [
+    [0, 0, 1024, 185, "#ecfaff"],
+    [0, 360, 1024, 90, "#769aff"],
+    [90, 10, 100, 400, "white"],
+    [235, 80, 24, 380, "white"],
+    [490, 160, 165, 180, "white"],
+    [820, 100, 85, 390, "#ffffff"],
+    [930, 160, 25, 300, "white"],
+  ]) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+  const texture = new T.CanvasTexture(env);
+  texture.mapping = T.EquirectangularReflectionMapping;
+  texture.colorSpace = T.SRGBColorSpace;
+  scene.environment = texture;
+  const group = new T.Group();
+  scene.add(group);
+  function box(parent, w, h, d, r, mat, x = 0, y = 0, z = 0) {
+    const m = new T.Mesh(new RoundedBoxGeometry(w, h, d, 6, r), mat);
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  }
+  const material = (color, metalness = 0.5, roughness = 0.16) =>
+    new T.MeshStandardMaterial({ color, metalness, roughness });
+  const blue = material(0x125295, 0.52, 0.18),
+    gold = material(0xffc653, 0.88, 0.13),
+    white = material(0xffffff, 0.14, 0.25),
+    dark = material(0x081a37, 0.69, 0.13);
+  const glow = new T.MeshBasicMaterial({ color: 0xffdf8b });
+  const layers = [blue, gold, blue].map((mat, i) => {
+    const layer = new T.Group();
+    group.add(layer);
+    box(layer, 3.48, 0.46, 3.48, 0.22, mat);
+    box(layer, 3.29, 0.16, 3.29, 0.08, dark, 0, -0.19);
+    box(layer, 3.17, 0.07, 3.17, 0.035, glow, 0, -0.277);
+    if (i) box(layer, 3.05, 0.1, 3.05, 0.05, i === 1 ? white : blue, 0, 0.22);
+    for (let j = 0; j < 3; j++)
+      box(layer, 0.085, 0.055, 0.03, 0.014, glow, -1.32 + j * 0.16, 0, 1.74);
+    return layer;
+  });
+  const symbol = new T.Group();
+  layers[0].add(symbol);
+  symbol.rotation.y = -0.58;
+  function stroke(x, z, len, angle) {
+    box(symbol, len, 0.12, 0.205, 0.05, white, x, 0.274, z).rotation.y = angle;
+  }
+  for (let s of [-1, 1])
+    for (let t of [-1, 1]) stroke(0.815 * s, 0.215 * t, 0.755, 0.72 * s * t);
+  stroke(0, 0, 1.62, 1.26);
+  const light = new T.DirectionalLight(0xffffff, 2.2);
+  light.position.set(-4, 6, 4);
+  scene.add(light);
+  const cubes = [
+    [-2.47, 1.63, 0.44],
+    [2.57, -0.91, 0.55],
+    [1.86, 1.98, 0.26],
+    [-1.96, -1.95, 0.23],
+  ].map(([x, y, w], i) =>
+    box(scene, w, w, w, w * 0.16, i % 2 ? blue : gold, x, y, 0),
+  );
+  let size = 0;
+  function draw(p) {
+    if (size !== canvas.clientWidth) {
+      size = canvas.clientWidth;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+      renderer.setSize(size, size, false);
+    }
+    group.rotation.set(
+      0.51 + 0.24 * Math.sin(p * 4),
+      0.61 + p * 2.15,
+      -0.09 + 0.16 * Math.sin(p * 3),
+    );
+    layers.forEach((m, i) => {
+      m.position.y = (1 - i) * (1 + 0.24 * Math.sin(p * 5));
+      m.rotation.y = (i - 1) * 0.45 * Math.sin(p * 4);
+    });
+    cubes.forEach((m, i) => {
+      m.rotation.set(0.4 + i + p, 0.55 + p * 2 + i, 0.3 + i + p);
+      m.position.z = Math.sin(i + p * 4) * 0.64;
+    });
+    renderer.render(scene, camera);
+  }
+  function dispose() {
+    scene.traverse((object) => {
+      if (object.isMesh) {
+        object.geometry.dispose();
+        object.material.dispose();
+      }
+    });
+    texture.dispose();
+    renderer.dispose();
+  }
+  return { draw, dispose };
+}

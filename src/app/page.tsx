@@ -1,6 +1,5 @@
-import { InteractiveParticleHero } from "@/components/InteractiveParticleHero";
+import { ProductStory } from "@/components/ProductStory";
 import { HorizontalSolutionsShowcase } from "@/components/HorizontalSolutionsShowcase";
-import { ServicesOverviewSection } from "@/components/ServicesOverviewSection";
 import { ProjectsShowcase } from "@/components/ProjectsShowcase";
 import { WhyChooseSection } from "@/components/WhyChooseSection";
 import { CapabilitiesMatrixSection } from "@/components/CapabilitiesMatrixSection";
@@ -10,10 +9,9 @@ import { ContactBanner } from "@/components/ContactBanner";
 export default function HomePage() {
   return (
     <>
-      <InteractiveParticleHero />
+      <ProductStory />
 
       <HorizontalSolutionsShowcase />
-      <ServicesOverviewSection />
       <ProjectsShowcase />
       <WhyChooseSection />
       <CapabilitiesMatrixSection />
