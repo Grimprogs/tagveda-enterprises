@@ -452,7 +452,7 @@ export function HorizontalSolutionsShowcase() {
 
   return (
     <section
-      id="solutions"
+      id="solutions" data-guide={current.description}
       className="scroll-mt-20 bg-white py-14 sm:py-18 border-b border-slate-200/80"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

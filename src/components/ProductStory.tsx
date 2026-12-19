@@ -15,11 +15,18 @@ const examples: Record<string, string> = {
 
 export function ProductStory() {
   return (
-    <section className={s.story} aria-label="What we build">
+    <section
+      data-product-story=""
+      className={s.story}
+      aria-label="What we build"
+    >
       <div className={s.layout}>
         <ProductCanvas />
         <div className={s.copy}>
-          <div className={s.intro}>
+          <div
+            className={s.intro}
+            data-guide="Hi! I’m your Tagveda guide. Scroll to explore what we build and try our projects."
+          >
             <p className={s.kicker}>Software studio · Navi Mumbai</p>
             <h1>
               Websites, apps
@@ -48,6 +55,7 @@ export function ProductStory() {
               key={service.id}
               id={index === 0 ? "expertise" : undefined}
               className={s.chapter}
+              data-guide={service.summary}
             >
               <p className={s.kicker}>
                 Our services &nbsp; / &nbsp; 0{index + 1}

@@ -11,7 +11,7 @@ export function PageIntro({
   children: ReactNode;
 }) {
   return (
-    <section className="page-intro">
+    <section className="page-intro" data-guide={typeof children==="string"?children:label}>
       <div className="shell">
         <p className="eyebrow">{label}</p>
         <h1>

@@ -40,7 +40,7 @@ export const SERVICES_OVERVIEW: ServiceOverviewItem[] = [
     id: "it-services",
     title: "IT Services",
     summary:
-      "Structured technology consulting, infrastructure planning, and technical implementation aligned with operational business needs.",
+      "We help you choose hosting, connect databases and keep your business tools running.",
     highlights: [
       "Technology consulting",
       "IT infrastructure & digital solutions",
@@ -53,7 +53,7 @@ export const SERVICES_OVERVIEW: ServiceOverviewItem[] = [
     id: "web-app-development",
     title: "Web & App Development",
     summary:
-      "End-to-end engineering for business websites, full-stack web applications, mobile apps, APIs, and database-backed software.",
+      "We build websites, mobile apps and the systems that keep your data in sync.",
     highlights: [
       "Business websites & web applications",
       "Mobile applications & custom software",
@@ -66,7 +66,7 @@ export const SERVICES_OVERVIEW: ServiceOverviewItem[] = [
     id: "ai-solutions",
     title: "AI Solutions",
     summary:
-      "Practical AI-powered applications, workflow automation, and custom model integration engineered for production reliability.",
+      "We build AI tools that can read documents, transcribe calls and flag events in video.",
     highlights: [
       "AI-powered applications & integration",
       "Intelligent workflow automation",

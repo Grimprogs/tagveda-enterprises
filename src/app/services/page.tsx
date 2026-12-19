@@ -43,7 +43,7 @@ export default function ServicesPage() {
           <section
             key={s.id}
             id={s.id}
-            className="band split-page service-section"
+            className="band split-page service-section" data-guide={leads[i]}
           >
             <div>
               <p className="eyebrow">Service 0{i + 1}</p>

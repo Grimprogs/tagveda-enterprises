@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 export function ContactBanner() {
   return (
-    <section className="invite">
+    <section className="invite" data-guide="Have a project in mind? Tell us who it’s for and what you’d like to improve.">
       <div className="shell">
         <h2>
           What would you like <em>to build?</em>

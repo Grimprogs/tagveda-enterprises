@@ -4,7 +4,7 @@ import { ArrowUp, ArrowUpRight } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="base">
+    <footer className="base" data-guide="You can call or email Tagveda directly using the links here.">
       <div className="shell">
         <div className="foot-grid">
           <div>

@@ -139,7 +139,7 @@ export function ProjectsShowcase() {
 
   return (
     <section
-      id="projects"
+      id="projects" data-guide="Pick a category to narrow the projects. Open a diagram to see how a system works."
       className="bg-[#F8FAFC] py-18 sm:py-22 border-b border-slate-200/80"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

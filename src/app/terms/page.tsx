@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="legal">
+    <div className="legal" data-guide="Read the terms for using this website and how project agreements work.">
       <section className="bg-[#0A2342] text-white border-b border-[#D3AF3E]/30">
         <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#D3AF3E]">

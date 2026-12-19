@@ -18,7 +18,7 @@ const phases = [
 ];
 export function ProcessSection() {
   return (
-    <section className="shell band">
+    <section className="shell band" data-guide="We plan the scope with you, share working features and help you launch.">
       <p className="eyebrow">Our process</p>
       <h2 className="display">From first call to launch</h2>
       <ol className="phases">

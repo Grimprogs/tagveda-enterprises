@@ -28,7 +28,7 @@ export default async function ContactPage({
         Share the problem you want to solve, who will use the software and any
         deadlines you have in mind.
       </PageIntro>
-      <section className="soft">
+      <section className="soft" data-guide="Use the form, call us or send an email. You can leave the budget open for discussion.">
         <div className="shell band contact-layout">
           <aside>
             <h2>Get in touch</h2>

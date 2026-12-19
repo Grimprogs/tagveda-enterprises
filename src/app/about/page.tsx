@@ -43,7 +43,7 @@ export default function AboutPage() {
         businesses. Our work ranges from managing team tasks to analysing live
         camera feeds.
       </PageIntro>
-      <section className="shell band split-page">
+      <section className="shell band split-page" data-guide="Anurag Gupta and Aniket Patil lead our software team in Navi Mumbai.">
         <div>
           <p className="eyebrow">Leadership</p>
           <h2 className="display">Meet the team</h2>
@@ -71,7 +71,7 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
-      <section className="soft">
+      <section className="soft" data-guide="We start by understanding how your team works before choosing the technology.">
         <div className="shell band">
           <p className="eyebrow">Working together</p>
           <h2 className="display">How we make decisions</h2>
