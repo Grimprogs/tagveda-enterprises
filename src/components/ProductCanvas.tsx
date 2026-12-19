@@ -11,6 +11,14 @@ export function ProductCanvas() {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let stopped = false,
       frame = 0;
+    let x = 0,
+      y = 0;
+    function follow(e: PointerEvent) {
+      if (motion.matches || e.pointerType !== "mouse") return;
+      x = e.clientX / innerWidth - 0.5;
+      y = e.clientY / innerHeight - 0.5;
+      queue();
+    }
     let model:
       | ReturnType<typeof import("./productModel").createModel>
       | undefined;
@@ -21,7 +29,8 @@ export function ProductCanvas() {
       if (bounds.bottom < 0 || bounds.top > innerHeight) return;
       const distance = Math.max(1, bounds.height - innerHeight + 73);
       const progress = Math.min(1, Math.max(0, (73 - bounds.top) / distance));
-      model.draw(motion.matches ? 0 : progress * 3);
+      if (motion.matches) model.draw(0);
+      else model.draw(progress * 3, x, y);
       canvas.dataset.ready = "true";
     }
     function queue() {
@@ -33,6 +42,7 @@ export function ProductCanvas() {
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", queue);
     const observer = new ResizeObserver(queue);
+    stage.addEventListener("pointermove", follow);
     observer.observe(stage);
     observer.observe(canvas);
     motion.addEventListener("change", queue);
@@ -50,6 +60,7 @@ export function ProductCanvas() {
     return () => {
       stopped = true;
       cancelAnimationFrame(frame);
+      stage.removeEventListener("pointermove", follow);
       observer.disconnect();
       motion.removeEventListener("change", queue);
       window.removeEventListener("scroll", queue);

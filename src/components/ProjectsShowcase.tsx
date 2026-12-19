@@ -19,7 +19,10 @@ import {
   type ProjectCategory,
 } from "@/lib/site-data";
 import { RevealBlock } from "@/components/MotionPrimitives";
-import { ProjectCardVisual } from "@/components/ProjectCardVisual";
+import {
+  ProjectReels,
+  ProjectCardVisual,
+} from "@/components/ProjectCardVisual";
 
 function formatDisplayHost(url: string): string {
   try {
@@ -80,7 +83,7 @@ export function ProjectsShowcase() {
 
   const visibleProjects =
     selectedCategory === "All" && !showAll
-      ? matchingProjects.slice(0, 3)
+      ? matchingProjects.filter((p) => p.liveUrl)
       : matchingProjects;
 
   return (
@@ -94,14 +97,19 @@ export function ProjectsShowcase() {
           <div className="max-w-2xl space-y-2.5">
             <p className="eyebrow">Portfolio</p>
             <h2 className="display text-2xl font-bold tracking-tight text-[#0A2342] sm:text-3xl lg:text-4xl">
-              Selected projects
+              Our websites in action
             </h2>
             <p className="text-sm leading-relaxed text-[#4A586B] sm:text-base">
-              Browse by category, try a live app or open a diagram to see how it
-              works.
+              Choose a recording to explore the site, or open the live version.
             </p>
           </div>
-
+        </RevealBlock>
+        <ProjectReels diagram={setActiveDiagram} />
+        <div
+          className="space-y-6"
+          data-guide="Browse all twelve linked websites here. Choose a category or open a diagram to explore the technology behind each project."
+        >
+          <h2 className="display">Project directory</h2>
           <label className="block sm:hidden text-sm font-bold">
             Filter projects
             <select
@@ -162,13 +170,8 @@ export function ProjectsShowcase() {
               );
             })}
           </div>
-        </RevealBlock>
-
-        {/* Project Cards Grid */}
-        <motion.div
-          layout
-          className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-        >
+        </div>
+        <motion.div layout className="mt-6 divide-y divide-slate-300">
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project, idx) => (
               <motion.article
@@ -182,52 +185,51 @@ export function ProjectsShowcase() {
                   delay: Math.min(idx, 8) * 0.025,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="group flex h-full flex-col justify-between overflow-hidden rounded-lg border border-slate-200/90 bg-white transition-all duration-200 hover:border-slate-300 hover:shadow-md"
+                className="grid gap-5 py-8 items-center md:grid-cols-[28%_1fr] lg:grid-cols-[24%_1fr_28%] lg:gap-9"
               >
-                <div>
-                  {/* 16:9 Live Screenshot or Bespoke Visual */}
-                  <ProjectCardVisual
-                    project={project}
-                    onOpenDiagram={() => setActiveDiagram(project)}
-                  />
-
-                  <div className="p-5 pb-0">
-                    <span className="text-[11px] font-medium text-[#9A7818]">
-                      {project.category}
-                    </span>
-
-                    <h3 className="mt-1 text-lg font-semibold tracking-tight text-[#0A2342]">
-                      {project.liveUrl || project.githubUrl ? (
-                        <a
-                          href={project.liveUrl || project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 transition-colors hover:text-[#9A7818]"
-                        >
-                          <span>{project.title}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
-                        </a>
-                      ) : (
-                        project.title
-                      )}
-                    </h3>
-                    <p className="mt-0.5 text-[13px] font-medium text-[#4A586B]">
-                      {project.subtitle}
-                    </p>
-
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                      {project.summary}
-                    </p>
+                {project.previewImage ? (
+                  <ProjectCardVisual project={project} />
+                ) : (
+                  <div className="text-3xl font-semibold tracking-tight text-slate-400">
+                    /{String(idx + 1).padStart(2, "0")}
                   </div>
+                )}
+                <div>
+                  <span className="text-xs font-semibold text-[#805f12]">
+                    {project.category}
+                  </span>
+
+                  <h3 className="mt-1 text-2xl font-semibold tracking-tight text-[#0A2342]">
+                    {project.liveUrl || project.githubUrl ? (
+                      <a
+                        href={project.liveUrl || project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[#9A7818]"
+                      >
+                        <span>{project.title}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+                      </a>
+                    ) : (
+                      project.title
+                    )}
+                  </h3>
+                  <p className="mt-0.5 text-[13px] font-medium text-[#4A586B]">
+                    {project.subtitle}
+                  </p>
+
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                    {project.summary}
+                  </p>
                 </div>
 
-                <div className="p-5 pt-4">
+                <div className="md:col-start-2 lg:col-start-auto min-w-0">
                   {/* Minimal Tech Chips */}
                   <div className="flex flex-wrap gap-1.5">
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-md border border-slate-200/70 bg-slate-50/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-600"
+                        className="rounded-md border border-slate-200/70 bg-slate-50/80 px-2.5 py-0.5 text-xs font-medium text-slate-600"
                       >
                         {tech}
                       </span>
@@ -307,30 +309,31 @@ export function ProjectsShowcase() {
         </motion.div>
 
         {/* Show All / Collapse Toggle on "All" */}
-        {selectedCategory === "All" && matchingProjects.length > 3 && (
-          <div className="mt-8 flex justify-center">
-            <button
-              type="button"
-              onClick={() => {
-                if (showAll)
-                  document.getElementById("projects")?.scrollIntoView();
-                setShowAll(!showAll);
-              }}
-              className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-[#0A2342] transition-colors hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
-            >
-              <span>
-                {showAll
-                  ? "Show fewer projects"
-                  : `Show all ${matchingProjects.length} projects`}
-              </span>
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${
-                  showAll ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-          </div>
-        )}
+        {selectedCategory === "All" &&
+          matchingProjects.some((p) => !p.liveUrl) && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  if (showAll)
+                    document.getElementById("projects")?.scrollIntoView();
+                  setShowAll(!showAll);
+                }}
+                className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-[#0A2342] transition-colors hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
+              >
+                <span>
+                  {showAll
+                    ? "Show linked websites only"
+                    : `Show all ${matchingProjects.length} projects, including research & tools`}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    showAll ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+            </div>
+          )}
       </div>
 
       {/* Interactive System Architecture Diagram Modal */}

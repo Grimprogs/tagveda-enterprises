@@ -4,26 +4,36 @@
   right: 18px;
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  gap: 0;
   z-index: 35;
   pointer-events: none;
 }
-.bot,
-.bubble {
+.bubble,
+.bot {
   pointer-events: auto;
+}
+.bubble {
   box-shadow: 0 6px 30px #03182f26;
 }
 .bot {
-  width: 118px;
-  height: 118px;
-  border-radius: 50%;
-  overflow: hidden;
+  width: clamp(165px, 16vw, 230px);
+  aspect-ratio: 7/10;
   position: relative;
-  background: radial-gradient(circle at 55% 35%, #eef7ff, #719dca 72%);
-  border: 2px solid #f0c666;
   display: grid;
   place-items: center;
-  color: #ffda77;
+  color: #cf9d31;
+  background: transparent;
+  filter: drop-shadow(0 5px 6px #00152a42) drop-shadow(0 0 1px white);
+  transition: width 0.35s ease;
+}
+.bot:before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 45%;
+  width: 48%;
+  height: 5%;
+  background: radial-gradient(ellipse, #03182f55, transparent 70%);
 }
 .bot canvas {
   position: absolute;
@@ -76,7 +86,14 @@
 .rest {
   visibility: hidden;
 }
-:global(body:has([role="dialog"], form:focus-within, nav[data-open="true"]))
+:global(
+    body:has(
+        dialog[open],
+        [role="dialog"],
+        form:focus-within,
+        nav[data-open="true"]
+      )
+  )
   .guide {
   visibility: hidden;
 }
@@ -93,11 +110,10 @@
     gap: 7px;
   }
   .bot {
-    width: 86px;
-    height: 86px;
+    width: 108px;
   }
   .bubble {
-    max-width: calc(100vw - 112px);
+    max-width: calc(100vw - 139px);
     padding: 0 11px 10px;
     border-radius: 16px 16px 3px 16px;
   }
@@ -134,13 +150,11 @@
 }
 
 .bot[aria-expanded="false"] {
-  width: 76px;
-  height: 76px;
+  width: 98px;
 }
 @media (max-width: 850px) {
   .bot[aria-expanded="false"] {
-    width: 58px;
-    height: 58px;
+    width: 64px;
   }
 }
 @media (max-width: 365px) {
@@ -152,10 +166,52 @@
     font-size: 11px;
   }
   .bot {
-    width: 76px;
-    height: 76px;
+    width: 83px;
   }
   .bubble {
-    max-width: calc(100vw - 102px);
+    max-width: calc(100vw - 114px);
+  }
+}
+
+@media (min-width: 851px) {
+  .bubble {
+    margin-bottom: clamp(70px, 8vw, 117px);
+    max-width: calc(100vw - 260px);
+  }
+}
+@media (max-height: 530px) {
+  .bot {
+    width: 82px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot {
+    transition: none;
+  }
+}
+
+.guide[data-embedded="true"] {
+  right: 0;
+  bottom: 6px;
+}
+.guide[data-embedded="true"] .bot {
+  width: 62px;
+  transition: none;
+}
+.guide[data-embedded="true"][data-stage="true"] {
+  top: var(--top);
+  left: var(--left);
+  bottom: auto;
+  right: auto;
+}
+.guide[data-embedded="true"][data-stage="true"] .bot {
+  width: 84px;
+}
+@media (max-width: 850px) {
+  .guide[data-embedded="true"] .bot {
+    width: 48px;
+  }
+  .guide[data-embedded="true"][data-stage="true"] .bot {
+    width: 70px;
   }
 }

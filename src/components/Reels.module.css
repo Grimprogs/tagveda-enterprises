@@ -1,0 +1,232 @@
+.showcase {
+  margin: 32px 0 52px;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 25% 60%, #204979, transparent 60%), #071c35;
+  color: #fff;
+  overflow: hidden;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #06182e;
+}
+.tabs button {
+  min-height: 60px;
+  color: #cfdeee;
+  font-weight: 650;
+  border-bottom: 2px solid #ffffff25;
+}
+.tabs button[aria-pressed="true"] {
+  border-color: #f6c755;
+  color: white;
+  background: #ffffff0d;
+}
+.tabs span {
+  color: #ffda7a;
+  font: 12px var(--font-jetbrains-mono);
+  margin-right: 12px;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+  align-items: center;
+  gap: 4%;
+  padding: 4%;
+}
+.frame {
+  perspective: 1200px;
+}
+.screen {
+  border: 1px solid #9ab2ca;
+  border-radius: 13px;
+  overflow: hidden;
+  background: white;
+  box-shadow:
+    0 4px #6282a8,
+    0 16px 30px #020f24aa;
+  transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+  transition: transform 0.24s ease-out;
+  animation: unfold 0.55s ease-out;
+}
+@keyframes unfold {
+  from {
+    opacity: 0.25;
+    transform: translateZ(-90px) rotateY(-13deg) rotateX(6deg);
+  }
+}
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  font: 11px var(--font-jetbrains-mono);
+  background: #eef4fb;
+  color: #17344e;
+}
+.bar i {
+  position: absolute;
+  left: 14px;
+  height: 7px;
+  width: 7px;
+  background: #d67767;
+  box-shadow:
+    12px 0 #edb847,
+    24px 0 #439f91;
+  border-radius: 50%;
+}
+.media,
+.media img,
+.zoom img,
+.thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.media {
+  position: relative;
+  cursor: zoom-in;
+}
+.media svg {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 9px;
+  background: #06182ee6;
+  border-radius: 10px;
+}
+.copy small {
+  color: #ffd371;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font: 12px var(--font-jetbrains-mono);
+}
+.copy h3 {
+  font-size: clamp(26px, 3vw, 44px);
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+  margin: 10px 0 16px;
+}
+.copy p {
+  color: #dae5f5;
+  line-height: 1.7;
+  font-size: 16px;
+}
+.actions,
+.zoom > div {
+  display: flex;
+  align-items: center;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.actions :is(a, button),
+.zoom button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.actions a {
+  color: #06182e;
+  background: #f6cb66;
+  border-radius: 30px;
+  padding: 0 16px;
+}
+.actions button:hover,
+.zoom button:hover {
+  text-decoration: underline;
+}
+.zoom {
+  margin: auto;
+  width: min(96vw, 1250px);
+  background: #0b2341;
+  color: white;
+  border-radius: 14px;
+  max-height: 95dvh;
+}
+.zoom::backdrop {
+  background: #031225dc;
+}
+.zoom img {
+  max-height: 80dvh;
+  object-fit: contain;
+}
+.zoom > div {
+  margin: 0;
+  padding: 4px 14px;
+}
+.zoom strong {
+  margin-right: auto;
+}
+.thumb {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px #00182f1a;
+  transition: transform 0.35s;
+}
+.thumb:hover {
+  transform: perspective(800px) rotateY(6deg) scale(1.035);
+}
+@media (max-width: 880px) {
+  .stage {
+    grid-template-columns: 1fr;
+    padding: 22px;
+    gap: 30px;
+  }
+  .tabs button {
+    font-size: 13px;
+    min-height: 48px;
+  }
+  .tabs span {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  .tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stage {
+    padding: 16px 12px 22px;
+    gap: 24px;
+  }
+  .copy {
+    padding: 0 6px;
+  }
+  .copy p {
+    font-size: 15px;
+  }
+  .bar {
+    font-size: 9px;
+    min-height: 24px;
+  }
+  .bar i {
+    width: 5px;
+    height: 5px;
+    left: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .thumb:hover {
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+}
+.slot {
+  float: right;
+  width: 84px;
+  aspect-ratio: 7/10;
+  margin: 0 0 6px 6px;
+}
+@media (max-width: 850px) {
+  .slot {
+    width: 70px;
+  }
+}

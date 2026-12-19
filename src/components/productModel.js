@@ -138,8 +138,8 @@ export function createModel(canvas, variant = "stack") {
       renderer.setSize(size, size, false);
     }
     group.rotation.set(
-      0.51 + 0.24 * Math.sin(p * 4),
-      0.61 + p * 2.15,
+      0.51 + y * 0.31 + 0.24 * Math.sin(p * 4),
+      0.61 + x * 0.65 + p * 2.15,
       -0.09 + 0.16 * Math.sin(p * 3),
     );
     if (variant !== "stack") {
@@ -153,8 +153,8 @@ export function createModel(canvas, variant = "stack") {
       );
     } else
       layers.forEach((m, i) => {
-        m.position.y = (1 - i) * (1 + 0.24 * Math.sin(p * 5));
-        m.rotation.y = (i - 1) * 0.45 * Math.sin(p * 4);
+        m.position.y = (1 - i) * (1 + 0.38 * Math.sin(p * 5));
+        m.rotation.y = (i - 1) * 0.6 * Math.sin(p * 4);
       });
     cubes.forEach((m, i) => {
       m.rotation.set(0.4 + i + p, 0.55 + p * 2 + i, 0.3 + i + p);

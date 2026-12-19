@@ -126,8 +126,12 @@ export function SiteGuide() {
     return () => clearTimeout(id);
   }, [message, loaded, ready]);
   const letter = useRef("");
+  const guide = useRef<HTMLElement>(null);
+  const [inPortfolio, setPortfolio] = useState(false);
+
   const [docked, setDocked] = useState(false);
   const [mode, setMode] = useState<"auto" | "mini" | "open" | "hidden">("auto");
+  const embedded = inPortfolio && mode === "auto";
   const [typing, setTyping] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [voice, setVoice] = useState(false);
@@ -168,6 +172,23 @@ export function SiteGuide() {
         blocks
           .filter((block) => block.getBoundingClientRect().top <= line)
           .pop() || blocks[0];
+      const projects = main.querySelector("#projects");
+      const slot = projects?.querySelector<HTMLElement>(
+        "[data-presenter-slot]",
+      );
+      const bounds = projects?.getBoundingClientRect();
+      const portfolio =
+        !!bounds && bounds.top < innerHeight * 0.85 && bounds.bottom > line;
+      setPortfolio(portfolio);
+      if (guide.current && slot && portfolio && mode === "auto") {
+        const box = slot.getBoundingClientRect();
+        const onStage = box.bottom > 73 && box.top < innerHeight;
+        guide.current.dataset.stage = String(onStage);
+        if (onStage) {
+          guide.current.style.setProperty("--left", box.left + "px");
+          guide.current.style.setProperty("--top", box.top + "px");
+        }
+      }
       const next =
         current?.dataset.guide ||
         "We build websites, mobile apps and AI tools for businesses.";
@@ -240,13 +261,24 @@ export function SiteGuide() {
   if (!message || mode === "hidden") return null;
   function toggle() {
     stop();
+    if (embedded) {
+      setTyping(true);
+      setMode("open");
+      return;
+    }
     setTyping(!expanded);
     setMode(expanded ? "mini" : "open");
   }
   return (
-    <aside data-docked={docked} aria-label="Tagveda guide" className={s.guide}>
+    <aside
+      ref={guide}
+      data-embedded={embedded}
+      data-docked={docked}
+      aria-label="Tagveda guide"
+      className={s.guide}
+    >
       {expanded && loaded && (
-        <div className={s.bubble} id="guide-message">
+        <div hidden={embedded} className={s.bubble} id="guide-message">
           <div className={s.tools}>
             <strong>Tagveda guide</strong>
             {voice && (
@@ -284,8 +316,8 @@ export function SiteGuide() {
         type="button"
         className={s.bot}
         onClick={toggle}
-        aria-expanded={expanded}
-        aria-label={expanded ? "Collapse guide" : "Open guide"}
+        aria-expanded={expanded && !embedded}
+        aria-label={expanded && !embedded ? "Collapse guide" : "Open guide"}
       >
         <Avatar
           ready={ready}
