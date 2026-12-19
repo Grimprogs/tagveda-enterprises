@@ -429,10 +429,10 @@ export function HorizontalSolutionsShowcase() {
         <RevealBlock className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-2xl space-y-2">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#9A7818]">
-              SOLUTIONS &amp; PRODUCT GRAPHICS
+              FEATURED SOLUTIONS
             </p>
             <h2 className="text-2xl font-bold tracking-tight text-[#0A2342] sm:text-3xl">
-              Explore What We Build Across AI, SaaS, Vision &amp; Web
+              See our software in action
             </h2>
           </div>
 
