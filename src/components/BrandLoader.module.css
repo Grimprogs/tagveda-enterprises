@@ -1,0 +1,173 @@
+.intro,
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: white;
+  background: radial-gradient(ellipse at center, #173f6b 0, #071930 65%);
+  overflow: hidden;
+}
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  visibility: hidden;
+  pointer-events: none;
+}
+.intro[data-playing] {
+  animation: depart 1.45s both;
+}
+.loading {
+  min-height: 70svh;
+}
+.scene {
+  display: grid;
+  place-items: center;
+  perspective: 760px;
+  position: relative;
+  width: min(76vw, 350px, 70svh);
+  aspect-ratio: 1.45;
+}
+.coin {
+  position: relative;
+  width: 48%;
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  animation: turn 1.15s cubic-bezier(0.22, 0.7, 0.24, 1) both;
+}
+.coin i,
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(
+    120deg,
+    #83531c,
+    #efbd56 28%,
+    #8b611e 44%,
+    #fff3b4 60%,
+    #a7721d
+  );
+}
+.face {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 0 36px #fbc95738;
+}
+.face:before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: linear-gradient(130deg, #e3edfa, white 45%, #fff5d8);
+  box-shadow: inset 1px 2px 4px #07193044;
+}
+.face img {
+  position: relative;
+  width: 72%;
+  height: auto;
+}
+.face:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 34%, #fff9, transparent 62%);
+  animation: glint 1.2s ease-out both;
+}
+.orbit {
+  position: absolute;
+  width: 100%;
+  height: 57%;
+  border-radius: 50%;
+  border: 1px solid #efc96a69;
+  transform: rotate(-18deg);
+  animation: tilt 1.3s ease-out both;
+}
+.orbit:before,
+.orbit:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffdd84;
+  box-shadow: 0 0 13px #ffd97b;
+}
+.orbit:after {
+  left: auto;
+  right: -4px;
+}
+.name {
+  font-size: clamp(26px, 6vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  text-align: center;
+}
+.name span {
+  display: block;
+  color: #f6d37b;
+  font-size: 0.32em;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  margin-top: 10px;
+}
+.loading .orbit {
+  animation: tilt 1.6s ease-in-out infinite alternate;
+}
+@keyframes depart {
+  0%,
+  78% {
+    visibility: visible;
+    opacity: 1;
+  }
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+@keyframes turn {
+  0% {
+    transform: translateY(12%) rotateX(35deg) rotateY(-82deg) scale(0.65);
+  }
+  65% {
+    transform: rotateX(-9deg) rotateY(22deg) scale(1.05);
+  }
+  100% {
+    transform: rotateX(0) rotateY(0);
+  }
+}
+@keyframes glint {
+  0%,
+  33% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes tilt {
+  from {
+    transform: rotate(24deg);
+  }
+  to {
+    transform: rotate(-18deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+  .loading .orbit,
+  .coin,
+  .face:after {
+    animation: none;
+  }
+  .face:after {
+    display: none;
+  }
+}

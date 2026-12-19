@@ -1,3 +1,4 @@
+import { BrandLoader } from "@/components/BrandLoader";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
@@ -146,6 +147,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
+        <BrandLoader intro />
         <Header />
         <main id="content" className="flex-1 min-w-0">{children}</main>
         <Footer />
