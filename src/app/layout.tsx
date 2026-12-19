@@ -147,7 +147,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <Header />
-        <main className="flex-1">{children}</main>
+        <main id="content" className="flex-1 min-w-0">{children}</main>
         <Footer />
       </body>
     </html>

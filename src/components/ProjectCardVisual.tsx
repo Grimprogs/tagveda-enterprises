@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Mail,
   MessageCircle,
@@ -608,14 +608,16 @@ function MultiScreenReel({
   hovered: boolean;
 }) {
   const [index, setIndex] = useState(0);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
+    if (reduced) return;
     const interval = setInterval(
       () => setIndex((prev) => (prev + 1) % images.length),
       hovered ? 1800 : 3400
     );
     return () => clearInterval(interval);
-  }, [images.length, hovered]);
+  }, [images.length, hovered, reduced]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-slate-100">

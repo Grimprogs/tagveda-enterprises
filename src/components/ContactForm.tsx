@@ -1,13 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import {
-  Send,
-  AlertTriangle,
-  CheckCircle2,
-  Mail,
-  Loader2,
-} from "lucide-react";
+import { Send, AlertTriangle, CheckCircle2, Mail, Loader2 } from "lucide-react";
 import { COMPANY } from "@/lib/site-data";
 
 const SERVICE_OPTIONS = [
@@ -62,13 +56,13 @@ function buildMailtoLink(form: FormState): string {
   ].join("\n");
 
   return `mailto:${COMPANY.email}?subject=${encodeURIComponent(
-    subject
+    subject,
   )}&body=${encodeURIComponent(body)}`;
 }
 
 export function ContactForm({ initialService }: { initialService?: string }) {
   const matchedService = SERVICE_OPTIONS.includes(
-    initialService as (typeof SERVICE_OPTIONS)[number]
+    initialService as (typeof SERVICE_OPTIONS)[number],
   )
     ? (initialService as string)
     : SERVICE_OPTIONS[1];
@@ -114,6 +108,7 @@ export function ContactForm({ initialService }: { initialService?: string }) {
     const errors = validateClient();
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+      document.getElementById(Object.keys(errors)[0])?.focus();
       setStatus({
         kind: "error",
         message: "Please complete all required fields accurately.",
@@ -196,13 +191,14 @@ export function ContactForm({ initialService }: { initialService?: string }) {
     >
       <div className="border-b border-[#E8EDF3] pb-5">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#D3AF3E]">
-          PROJECT ENQUIRY
+          ENQUIRY FORM
         </p>
         <h2 className="mt-1.5 text-xl font-bold text-[#0A2342] sm:text-2xl">
-          Tell Us About Your Project
+          Project details
         </h2>
         <p className="mt-1 text-sm text-[#4A586B]">
-          Fields marked with <span className="text-red-600">*</span> are required.
+          Fields marked with <span className="text-red-600">*</span> are
+          required.
         </p>
       </div>
 
@@ -231,6 +227,9 @@ export function ContactForm({ initialService }: { initialService?: string }) {
           </label>
           <input
             id="name"
+            aria-invalid={!!fieldErrors.name}
+            aria-describedby={fieldErrors.name ? "name-error" : undefined}
+            autoComplete="name"
             name="name"
             type="text"
             required
@@ -244,7 +243,9 @@ export function ContactForm({ initialService }: { initialService?: string }) {
             }`}
           />
           {fieldErrors.name && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>
+            <p id="name-error" className="mt-1 text-xs text-red-600">
+              {fieldErrors.name}
+            </p>
           )}
         </div>
 
@@ -258,6 +259,9 @@ export function ContactForm({ initialService }: { initialService?: string }) {
           </label>
           <input
             id="email"
+            aria-invalid={!!fieldErrors.email}
+            aria-describedby={fieldErrors.email ? "email-error" : undefined}
+            autoComplete="email"
             name="email"
             type="email"
             required
@@ -271,7 +275,9 @@ export function ContactForm({ initialService }: { initialService?: string }) {
             }`}
           />
           {fieldErrors.email && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
+            <p id="email-error" className="mt-1 text-xs text-red-600">
+              {fieldErrors.email}
+            </p>
           )}
         </div>
 
@@ -285,6 +291,9 @@ export function ContactForm({ initialService }: { initialService?: string }) {
           </label>
           <input
             id="phone"
+            aria-invalid={!!fieldErrors.phone}
+            aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
+            autoComplete="tel"
             name="phone"
             type="tel"
             required
@@ -298,7 +307,9 @@ export function ContactForm({ initialService }: { initialService?: string }) {
             }`}
           />
           {fieldErrors.phone && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.phone}</p>
+            <p id="phone-error" className="mt-1 text-xs text-red-600">
+              {fieldErrors.phone}
+            </p>
           )}
         </div>
 
@@ -308,10 +319,12 @@ export function ContactForm({ initialService }: { initialService?: string }) {
             htmlFor="company"
             className="block text-xs font-semibold uppercase tracking-wider text-[#0A2342]"
           >
-            Company Name <span className="text-[#4A586B] font-normal">(Optional)</span>
+            Company Name{" "}
+            <span className="text-[#4A586B] font-normal">(Optional)</span>
           </label>
           <input
             id="company"
+            autoComplete="organization"
             name="company"
             type="text"
             placeholder="Your organization"
@@ -331,6 +344,8 @@ export function ContactForm({ initialService }: { initialService?: string }) {
           </label>
           <select
             id="service"
+            aria-invalid={!!fieldErrors.service}
+            aria-describedby={fieldErrors.service ? "service-error" : undefined}
             name="service"
             value={form.service}
             onChange={(e) => setForm({ ...form, service: e.target.value })}
@@ -347,7 +362,9 @@ export function ContactForm({ initialService }: { initialService?: string }) {
             ))}
           </select>
           {fieldErrors.service && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.service}</p>
+            <p id="service-error" className="mt-1 text-xs text-red-600">
+              {fieldErrors.service}
+            </p>
           )}
         </div>
 
@@ -357,7 +374,8 @@ export function ContactForm({ initialService }: { initialService?: string }) {
             htmlFor="budget"
             className="block text-xs font-semibold uppercase tracking-wider text-[#0A2342]"
           >
-            Project Budget <span className="text-[#4A586B] font-normal">(Optional)</span>
+            Project Budget{" "}
+            <span className="text-[#4A586B] font-normal">(Optional)</span>
           </label>
           <select
             id="budget"
@@ -386,6 +404,10 @@ export function ContactForm({ initialService }: { initialService?: string }) {
         </label>
         <textarea
           id="description"
+          aria-invalid={!!fieldErrors.description}
+          aria-describedby={
+            fieldErrors.description ? "description-error" : undefined
+          }
           name="description"
           rows={5}
           required
@@ -399,7 +421,9 @@ export function ContactForm({ initialService }: { initialService?: string }) {
           }`}
         />
         {fieldErrors.description && (
-          <p className="mt-1 text-xs text-red-600">{fieldErrors.description}</p>
+          <p id="description-error" className="mt-1 text-xs text-red-600">
+            {fieldErrors.description}
+          </p>
         )}
       </div>
 

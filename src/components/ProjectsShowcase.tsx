@@ -87,16 +87,40 @@ export function ProjectsShowcase() {
   const [selectedCategory, setSelectedCategory] =
     useState<ProjectCategory>("All");
   const [showAll, setShowAll] = useState(false);
-  const [activeDiagram, setActiveDiagram] =
-    useState<EngineeringProject | null>(null);
+  const [activeDiagram, setActiveDiagram] = useState<EngineeringProject | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!activeDiagram) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const dialog = document.querySelector<HTMLElement>(
+      '#projects [role="dialog"]',
+    );
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog?.querySelector("button")?.focus({ preventScroll: true });
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Tab" && dialog) {
+        const controls = dialog.querySelectorAll<HTMLElement>("button,a[href]");
+        const first = controls[0],
+          last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
       if (e.key === "Escape") setActiveDiagram(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = overflow;
+      previous?.focus({ preventScroll: true });
+    };
   }, [activeDiagram]);
 
   const matchingProjects =
@@ -105,12 +129,12 @@ export function ProjectsShowcase() {
       : selectedCategory === "Live Deployments"
         ? ENGINEERING_PROJECTS.filter((project) => Boolean(project.liveUrl))
         : ENGINEERING_PROJECTS.filter(
-            (project) => project.category === selectedCategory
+            (project) => project.category === selectedCategory,
           );
 
   const visibleProjects =
     selectedCategory === "All" && !showAll
-      ? matchingProjects.slice(0, 12)
+      ? matchingProjects.slice(0, 3)
       : matchingProjects;
 
   return (
@@ -121,22 +145,34 @@ export function ProjectsShowcase() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealBlock className="space-y-6">
           <div className="max-w-2xl space-y-2.5">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#9A7818]">
-              Verified Portfolio &amp; Visual Previews
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight text-[#0A2342] sm:text-3xl lg:text-4xl">
-              Live Dashboards, AI Systems &amp; Client Platforms
+            <p className="eyebrow">Portfolio</p>
+            <h2 className="display text-2xl font-bold tracking-tight text-[#0A2342] sm:text-3xl lg:text-4xl">
+              Selected projects
             </h2>
             <p className="text-sm leading-relaxed text-[#4A586B] sm:text-base">
-              Click any card to open its live deployment or repository, or inspect
-              its system architecture diagram.
+              Browse by category, try a live app or open a diagram to see how it
+              works.
             </p>
           </div>
 
-          {/* Clean Single-Row Horizontal Category Navigation */}
+          <label className="block sm:hidden text-sm font-bold">
+            Filter projects
+            <select
+              className="block w-full rounded-xl bg-white border border-slate-300 p-3 mt-2 text-base font-medium"
+              value={selectedCategory}
+              onChange={(event) => {
+                setSelectedCategory(event.target.value as ProjectCategory);
+                setShowAll(false);
+              }}
+            >
+              {PROJECT_CATEGORIES.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
+          </label>
           <div
             className="flex items-center gap-2 overflow-x-auto border-b border-slate-200/80 pb-4"
-            role="tablist"
+            role="group"
             aria-label="Filter projects by category"
           >
             {PROJECT_CATEGORIES.map((category) => {
@@ -148,14 +184,13 @@ export function ProjectsShowcase() {
                     ? ENGINEERING_PROJECTS.filter((p) => Boolean(p.liveUrl))
                         .length
                     : ENGINEERING_PROJECTS.filter(
-                        (p) => p.category === category
+                        (p) => p.category === category,
                       ).length;
               return (
                 <button
                   key={category}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => {
                     setSelectedCategory(category);
                     setShowAll(false);
@@ -325,11 +360,15 @@ export function ProjectsShowcase() {
         </motion.div>
 
         {/* Show All / Collapse Toggle on "All" */}
-        {selectedCategory === "All" && matchingProjects.length > 12 && (
+        {selectedCategory === "All" && matchingProjects.length > 3 && (
           <div className="mt-8 flex justify-center">
             <button
               type="button"
-              onClick={() => setShowAll((prev) => !prev)}
+              onClick={() => {
+                if (showAll)
+                  document.getElementById("projects")?.scrollIntoView();
+                setShowAll(!showAll);
+              }}
               className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-[#0A2342] transition-colors hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
             >
               <span>
@@ -398,11 +437,15 @@ export function ProjectsShowcase() {
                 {activeDiagram.architecture.summary}
               </p>
 
-              {(activeDiagram.previewImage || activeDiagram.reelImages?.[0]) && (
+              {(activeDiagram.previewImage ||
+                activeDiagram.reelImages?.[0]) && (
                 <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
                   <div className="relative h-36 w-full sm:h-44">
                     <Image
-                      src={activeDiagram.previewImage ?? activeDiagram.reelImages![0]}
+                      src={
+                        activeDiagram.previewImage ??
+                        activeDiagram.reelImages![0]
+                      }
                       alt={`${activeDiagram.title} visual preview`}
                       fill
                       unoptimized
@@ -410,7 +453,9 @@ export function ProjectsShowcase() {
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#071930]/90 via-[#071930]/50 to-transparent px-3.5 py-2">
                       <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#D3AF3E]">
-                        {activeDiagram.liveUrl ? "Production UI Snapshot" : "System Preview"}
+                        {activeDiagram.liveUrl
+                          ? "Production UI Snapshot"
+                          : "System Preview"}
                       </span>
                       <span className="font-mono text-[10px] text-slate-200">
                         {activeDiagram.stack.slice(0, 3).join(" · ")}
