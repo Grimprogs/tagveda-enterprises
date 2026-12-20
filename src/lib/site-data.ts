@@ -123,26 +123,6 @@ export const PROJECT_CATEGORIES: ProjectCategory[] = [
 
 export const ENGINEERING_PROJECTS: EngineeringProject[] = [
   {
-    id: "zeexai",
-    title: "ZeexAI",
-    subtitle: "Industrial AI Vision & Surveillance Intelligence",
-    category: "AI & Computer Vision",
-    summary:
-      "Turns standard camera and sensor feeds into real-time operational intelligence—covering PPE compliance, zone intrusion alerts, and edge-ready analytics.",
-    stack: ["Computer Vision", "Edge AI", "RTSP", "pgvector"],
-    architecture: {
-      summary: "RTSP video streams processed on edge nodes with vector similarity indexing and live compliance alerts.",
-      nodes: [
-        { label: "RTSP Cameras", detail: "Live industrial feeds", tier: "edge" },
-        { label: "Edge AI Node", detail: "PPE & zone detection", tier: "ai" },
-        { label: "PostgreSQL + pgvector", detail: "HNSW event & embedding store", tier: "data" },
-        { label: "Ops Dashboard", detail: "Sub-second alerting", tier: "client" },
-      ],
-    },
-    liveUrl: "https://zeexai.com",
-    previewImage: "/projects/zeexai.webp",
-  },
-  {
     id: "ztasks",
     title: "ZTasks",
     subtitle: "Enterprise Task Allocation & Mobile Ops",
@@ -208,27 +188,6 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     liveUrl: "https://jan-connect.vercel.app",
     previewImage: "/projects/jan-connect.jpg",
     scrollImage: "/projects/jan-connect-tall.jpg",
-  },
-  {
-    id: "zeexattend",
-    title: "InternTrack (ZeexAttend)",
-    subtitle: "QR-Based Intern Attendance System",
-    category: "Full-Stack & SaaS",
-    summary:
-      "Full-stack attendance portal where interns check in and out via personal QR codes with live admin scanning and Firebase persistence.",
-    stack: ["React", "Vite", "Firebase Auth", "Firestore"],
-    architecture: {
-      summary: "Personal QR tokens scanned by admin cameras and verified against Firebase Auth and Firestore logs.",
-      nodes: [
-        { label: "Intern QR Pass", detail: "qrcode.react generator", tier: "client" },
-        { label: "Admin Scanner", detail: "html5-qrcode camera", tier: "client" },
-        { label: "Firebase Auth", detail: "Role verification", tier: "api" },
-        { label: "Firestore", detail: "Entry/exit timestamp log", tier: "data" },
-      ],
-    },
-    liveUrl: "https://zeexattend.vercel.app",
-    githubUrl: "https://github.com/Grimprogs/Zeexattend",
-    previewImage: "/projects/zeexattend.jpg",
   },
   {
     id: "stock-analyzer",
@@ -446,24 +405,6 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       ],
     },
     githubUrl: "https://github.com/Grimprogs/Traffic_MVP",
-  },
-  {
-    id: "drone-cv",
-    title: "Drone & Jetson Vision Pipeline",
-    subtitle: "Aerial Dataset Builder & Edge ONNX Inference",
-    category: "Edge & Embedded",
-    summary:
-      "End-to-end computer vision workflow extracting drone construction footage into labeled datasets and deploying ONNX person detection on Jetson.",
-    stack: ["Python", "C++", "ONNX", "NVIDIA Jetson"],
-    architecture: {
-      summary: "Video frame extraction and training dataset builder feeding quantized ONNX models deployed on Jetson edge hardware.",
-      nodes: [
-        { label: "Drone Footage", detail: "Frame & label builder", tier: "edge" },
-        { label: "Dataset Pipeline", detail: "YAML config & splits", tier: "data" },
-        { label: "ONNX Weights", detail: "Person & site detection", tier: "ai" },
-        { label: "Jetson Runtime", detail: "C++ / Python inference", tier: "edge" },
-      ],
-    },
   },
   {
     id: "hhgoa-rag",

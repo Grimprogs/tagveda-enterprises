@@ -7,12 +7,6 @@ import s from "./Reels.module.css";
 
 const reels = [
   [
-    "zeexai",
-    "ZeexAI",
-    "Industrial vision",
-    "Safety teams can review a camera alert, check whether protective equipment is missing and search for similar events across the site.",
-  ],
-  [
     "hac-builder-backend",
     "Builder ID",
     "Event registration",

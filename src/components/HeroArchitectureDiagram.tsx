@@ -17,15 +17,6 @@ interface HeroPreviewItem {
 
 const HERO_PREVIEWS: HeroPreviewItem[] = [
   {
-    id: "zeexai",
-    label: "ZeexAI",
-    domain: "zeexai.com",
-    href: "https://zeexai.com",
-    image: "/projects/zeexai.jpg",
-    caption: "Industrial AI surveillance, PPE compliance & real-time RTSP analytics.",
-    category: "AI & Computer Vision",
-  },
-  {
     id: "ztasks",
     label: "ZTasks",
     domain: "project-lilt.vercel.app",
@@ -174,9 +165,9 @@ export function HeroArchitectureDiagram() {
             href: "https://github.com/Grimprogs/Traffic_MVP",
           },
           {
-            title: "Drone Edge AI",
-            img: "/projects/drone-cv.jpg",
-            href: "#projects",
+            title: "Yogeshwar Dairy",
+            img: "/projects/yogeshwar-dairy.jpg",
+            href: "https://yogeshwardairy.netlify.app",
           },
         ].map((thumb) => (
           <a

@@ -138,14 +138,14 @@ export function createModel(canvas, variant = "stack") {
       renderer.setSize(size, size, false);
     }
     group.rotation.set(
-      0.51 + y * 0.31 + 0.24 * Math.sin(p * 4),
-      0.61 + x * 0.65 + p * 2.15,
+      0.51 + y * 0.59 + 0.24 * Math.sin(p * 4),
+      0.61 + x * 1.12 + p * 3.1,
       -0.09 + 0.16 * Math.sin(p * 3),
     );
     if (variant !== "stack") {
       group.rotation.set(
-        (variant === "services" ? 0.52 : 0.15) + y * 0.38 + p * 0.45,
-        (variant === "services" ? 0.65 : -0.29) + x * 0.6 + p * 1.7,
+        (variant === "services" ? 0.52 : 0.15) + y * 0.64 + p * 0.75,
+        (variant === "services" ? 0.65 : -0.29) + x * 1.15 + p * 2.5,
         -0.14 + p * 0.36,
       );
       layers.forEach((m) =>

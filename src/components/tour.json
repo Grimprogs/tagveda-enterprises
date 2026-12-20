@@ -1,23 +1,23 @@
 [
   [
-    "See what cameras can flag",
-    "ZeexAI helps teams spot missing safety gear in camera footage. Let’s look inside a separate vision project, Drone_CV, to see how person detection works."
+    "One dashboard for the team",
+    "In ZTasks, a manager can assign work, check deadlines and review completed tasks. Follow one task from a phone to the dashboard."
   ],
   [
-    "Start with one frame",
-    "On the Jetson, OpenCV reads an image and switches its colors to red, green and blue, the order the model expects."
+    "Assign a task",
+    "A manager sets an owner and a deadline. The web dashboard and Android app share the same task record."
   ],
   [
-    "Prepare the pixels",
-    "We resize the frame to a square and scale the pixel values. This gives the detector a consistent input, whatever the original image size."
+    "Request a review",
+    "When a team member submits the work, a notification lets the manager know it’s ready for review."
   ],
   [
-    "Find possible matches",
-    "The ONNX runtime runs the detector. It returns boxes around possible people, each with a score. We discard the weakest matches."
+    "Control who sees what",
+    "The database checks access rules for each account. Team members see their own assignments, while managers can review their team’s work."
   ],
   [
-    "Count each person once",
-    "Several boxes may mark the same person. OpenCV removes overlapping duplicates, then draws the remaining boxes and reports a count."
+    "Spot a delay",
+    "The dashboard groups tasks by status. A manager can open the overdue list and decide where the team needs help."
   ],
   [
     "Practice a coding interview",
@@ -58,5 +58,25 @@
   [
     "Show the standings",
     "The web console requests the leaderboard from the Express server. Organizers can see the rankings and check the points ledger to explain a change."
+  ],
+  [
+    "Computer vision",
+    "Anurag worked on computer vision in a previous role. This independent example shows how a camera can help count packages on a conveyor."
+  ],
+  [
+    "Capture a frame",
+    "A camera watches packages move along the belt. Each frame shows where the packages are at that moment."
+  ],
+  [
+    "Prepare the image",
+    "The image is resized to fit the detector. A smaller frame takes less work to process."
+  ],
+  [
+    "Locate each package",
+    "The detector draws a box around each likely package. Overlapping boxes for the same package are merged."
+  ],
+  [
+    "Count each crossing",
+    "A tracker follows each box across frames. When a package crosses the counting line, the total goes up once."
   ]
 ]

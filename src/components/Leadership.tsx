@@ -50,12 +50,12 @@ const cases = [
     "https://devinterviewbot.vercel.app",
   ],
   [
-    "ZeexAI",
-    "Camera alerts",
-    "A site supervisor needs to find the moments that call for a safety review.",
-    "Show the relevant camera event so a supervisor can check the scene before taking action.",
-    "Process camera feeds close to the source, detect zone or equipment events and index them for search.",
-    "https://zeexai.com",
+    "Builder ID",
+    "Event registration",
+    "An event team wants to keep the registration line moving while attendees upload photos.",
+    "Let attendees choose a frame and review a preview before sharing their badges.",
+    "Queue large image uploads so the next registration can start while the previous photo is processed.",
+    "https://goa-beige.vercel.app",
   ],
 ];
 export function Leadership() {

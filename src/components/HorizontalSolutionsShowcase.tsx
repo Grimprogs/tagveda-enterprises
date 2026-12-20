@@ -13,9 +13,11 @@ import {
   Mic,
   ScanEye,
   Users,
+  LayoutDashboard,
   Maximize,
   Minimize,
 } from "lucide-react";
+import { DashboardDemo } from "./DashboardDemo";
 import { Particles } from "./Particles";
 import { Avatar } from "./SiteGuide";
 import { ENGINEERING_PROJECTS } from "@/lib/site-data";
@@ -23,14 +25,20 @@ import script from "./tour.json";
 import s from "./Tour.module.css";
 
 import times from "./tourTimes.json";
-const ids = ["zeexai", "dev-interview-bot", "uprise-bot"];
+const ids = ["ztasks", "dev-interview-bot", "uprise-bot"];
 const screens = ids.map((id) => "/projects/" + id + ".jpg");
-const names = ["Computer vision", "AI interviews", "Community bot"];
-const icons = [ScanEye, Mic, Users];
+const names = [
+  "Dashboard",
+  "AI interviews",
+  "Community bot",
+  "Computer vision",
+];
+const icons = [LayoutDashboard, Mic, Users, ScanEye];
 const labels = [
-  ["OpenCV", "Resize", "ONNX", "Filter boxes"],
+  ["Assign", "Review", "Permissions", "Reports"],
   ["Mic input", "Gemini Live", "Audio queue", "3D avatar"],
   ["Discord", "Check XP", "Prisma", "Leaderboard"],
+  ["Camera", "Resize", "Detector", "Tracker"],
 ];
 const size = 5;
 const total = Math.ceil(times[script.length]);
@@ -62,7 +70,7 @@ export function HorizontalSolutionsShowcase() {
     chapter = Math.floor(i / size),
     step = i % size,
     photos = step === 0,
-    project = ENGINEERING_PROJECTS.find((p) => p.id === ids[chapter])!;
+    project = ENGINEERING_PROJECTS.find((p) => p.id === ids[chapter]);
   useEffect(() => {
     const section = root.current!,
       media = audio.current!,
@@ -114,7 +122,7 @@ export function HorizontalSolutionsShowcase() {
     function paint(now: number) {
       frame = 0;
       if (!model || disposed) return;
-      if (now - last >= 42 || media.paused) {
+      if (now - last >= (innerWidth < 700 ? 30 : 20) || media.paused) {
         const t = media.currentTime,
           j = stepAt(t),
           progress = (t - times[j]) / (times[j + 1] - times[j]);
@@ -143,6 +151,23 @@ export function HorizontalSolutionsShowcase() {
     }
 
     reduced.addEventListener("change", refresh);
+    const scene = el.parentElement!;
+    function point(e: PointerEvent) {
+      if (reduced.matches) return;
+      const r = scene.getBoundingClientRect();
+      model?.aim(
+        (e.clientX - r.left) / r.width - 0.5,
+        (e.clientY - r.top) / r.height - 0.5,
+      );
+      queue();
+    }
+    function center() {
+      model?.aim(0, 0);
+      queue();
+    }
+    scene.addEventListener("pointermove", point, { passive: true });
+    scene.addEventListener("pointerleave", center);
+    scene.addEventListener("pointercancel", center);
     const events = ["play", "pause", "seeked", "ended"];
     events.forEach((event) => media.addEventListener(event, queue));
     import("./tourModel")
@@ -157,6 +182,9 @@ export function HorizontalSolutionsShowcase() {
       });
     return () => {
       disposed = true;
+      scene.removeEventListener("pointermove", point);
+      scene.removeEventListener("pointerleave", center);
+      scene.removeEventListener("pointercancel", center);
 
       reduced.removeEventListener("change", refresh);
       events.forEach((event) => media.removeEventListener(event, queue));
@@ -205,7 +233,7 @@ export function HorizontalSolutionsShowcase() {
         ref={audio}
         muted={silent}
         preload="none"
-        src="/tour/guide.mp3"
+        src="/tour/guide.mp3?v=4"
         onPlay={() => play(true)}
         onPause={() => play(false)}
         onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
@@ -224,7 +252,11 @@ export function HorizontalSolutionsShowcase() {
             className={s.mode}
             onClick={() => jump(times[chapter * size + (photos ? 1 : 0)])}
           >
-            {photos ? "See architecture" : "View screenshot"}{" "}
+            {photos
+              ? "See architecture"
+              : project
+                ? "View screenshot"
+                : "Show demo"}{" "}
             <ArrowUpRight size={16} />
           </button>
         </div>
@@ -240,7 +272,7 @@ export function HorizontalSolutionsShowcase() {
                 {chapter === n && (
                   <motion.i
                     layoutId={reduced ? undefined : "solution-pill"}
-                    transition={{ type: "spring", stiffness: 360, damping: 36 }}
+                    transition={{ type: "spring", stiffness: 520, damping: 34 }}
                   />
                 )}
                 <Icon size={19} />
@@ -254,11 +286,9 @@ export function HorizontalSolutionsShowcase() {
             <small>
               0{chapter + 1}　/　
               {
-                [
-                  photos ? "ZeexAI" : "Drone_CV · Jetson",
-                  "DevInterview.AI",
-                  "UPRISE",
-                ][chapter]
+                ["ZTasks", "DevInterview.AI", "UPRISE", "Illustrative demo"][
+                  chapter
+                ]
               }{" "}
               · {photos ? "Overview" : step + "/4"}
             </small>
@@ -267,24 +297,30 @@ export function HorizontalSolutionsShowcase() {
               <p>{script[i][1]}</p>
             </div>
             <div className={s.links}>
-              <a
-                href={project.liveUrl || project.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {chapter === 0
-                  ? "Visit ZeexAI"
-                  : project.liveUrl
-                    ? "Open project"
-                    : "View on GitHub"}{" "}
-                <ArrowUpRight size={17} />
-              </a>
+              {chapter === 0 && (
+                <DashboardDemo
+                  pause={() => {
+                    userPaused.current = true;
+                    audio.current?.pause();
+                  }}
+                />
+              )}
+              {project && (
+                <a
+                  href={project.liveUrl || project.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {project.liveUrl ? "Open project" : "View on GitHub"}
+                  <ArrowUpRight size={17} />
+                </a>
+              )}
               <a href="/contact">Discuss a project</a>
             </div>
           </div>
           <div className={s.scene}>
             <canvas ref={canvas} aria-hidden="true" />
-            {photos && (
+            {photos && project && (
               <a
                 className={s.zoom}
                 aria-label={"Open full screenshot of " + project.title}

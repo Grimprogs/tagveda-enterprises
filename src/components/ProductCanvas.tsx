@@ -15,7 +15,7 @@ export function ProductCanvas() {
     let x = 0,
       y = 0;
     function follow(e: PointerEvent) {
-      if (motion.matches || e.pointerType !== "mouse") return;
+      if (motion.matches) return;
       x = e.clientX / innerWidth - 0.5;
       y = e.clientY / innerHeight - 0.5;
       queue();
@@ -25,7 +25,7 @@ export function ProductCanvas() {
       | undefined;
     function update() {
       frame = 0;
-      if (performance.now() - lastDraw < 32) {
+      if (performance.now() - lastDraw < 15) {
         queue();
         return;
       }
@@ -48,7 +48,7 @@ export function ProductCanvas() {
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", queue);
     const observer = new ResizeObserver(queue);
-    stage.addEventListener("pointermove", follow);
+    stage.addEventListener("pointermove", follow, { passive: true });
     observer.observe(stage);
     observer.observe(canvas);
     motion.addEventListener("change", queue);

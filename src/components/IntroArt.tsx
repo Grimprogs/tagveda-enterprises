@@ -17,7 +17,7 @@ export function IntroArt({ variant }: { variant: string }) {
       | undefined;
     function draw() {
       frame = 0;
-      if (performance.now() - lastDraw < 32) {
+      if (performance.now() - lastDraw < 15) {
         queue();
         return;
       }

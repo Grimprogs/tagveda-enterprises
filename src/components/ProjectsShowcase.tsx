@@ -181,7 +181,7 @@ export function ProjectsShowcase() {
         <ProjectReels diagram={setActiveDiagram} />
         <div
           className="space-y-6"
-          data-guide="Browse all twelve linked websites here. Choose a category or open a diagram to explore the technology behind each project."
+          data-guide="Browse the linked websites here. Choose a category or open a diagram to explore the technology behind each project."
         >
           <h2 className="display">Project directory</h2>
           <div className="directory-controls">
