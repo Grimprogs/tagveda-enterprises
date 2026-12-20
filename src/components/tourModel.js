@@ -1,227 +1,208 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-// Draw an example session onto the laptop display. All state follows the playhead.
-function display(c, i, t) {
-  const navy = "#081935",
-    blue = "#235bb5",
-    mint = "#72f0cc",
-    gold = "#ffda79",
-    white = "#f5faff",
-    light = "#b3d8ff";
-  const box = (x, y, w, h, r, color) => {
-    c.fillStyle = color;
-    c.beginPath();
-    c.roundRect(x, y, w, h, r);
-    c.fill();
-  };
-  const text = (s, x, y, size = 32, color = white) => {
-    c.fillStyle = color;
-    c.font = "bold " + size + "px Arial,sans-serif";
-    c.fillText(s, x, y);
-  };
-  const line = (pts, width, color) => {
-    c.beginPath();
-    for (const [x, y] of pts) c.lineTo(x, y);
-    c.strokeStyle = color;
-    c.lineWidth = width;
-    c.lineCap = "round";
-    c.stroke();
-  };
-  const dot = (x, y, r, color) => box(x - r, y - r, r * 2, r * 2, r, color);
-  const person = (x, y) => {
-    box(x - 65, y + 38, 130, 104, [58, 58, 8, 8], blue);
-    dot(x, y, 47, "#ae673f");
-    box(x - 47, y - 54, 94, 44, [40, 40, 5, 5], navy);
-    dot(x - 16, y, 4, navy);
-    dot(x + 16, y, 4, navy);
-    line(
-      [
-        [x - 9, y + 19],
-        [x, y + 22],
-        [x + 9, y + 19],
-      ],
-      3,
-      white,
-    );
-  };
-  const p = Math.min(1, t * 1.7),
-    step = i % 4,
-    n = i >> 2;
-  box(0, 0, 960, 540, 0, navy);
-  box(0, 0, 960, 86, 0, "#163664");
-  dot(44, 44, 10, mint);
-  text(["DevInterview.AI", "ZTasks", "ZeexAI", "Builder ID"][n], 72, 56, 38);
-  text("DEMO   /   0" + (step + 1), 715, 54, 27, gold);
-  if (n === 0) {
-    text(
-      ["Choose a topic", "Listening…", "Code editor", "Voice reconnected"][
-        step
-      ],
-      48,
-      160,
-      41,
-    );
-    if (step < 2) {
-      for (let a = 0; a < 47; a++) {
-        const h =
-          10 +
-          Math.sin((a / 46) * Math.PI) *
-            Math.abs(Math.sin(a * 5 + t * 30)) *
-            94;
-        box(55 + a * 18, 303 - h, 10, h * 2, 5, a % 4 === 0 ? gold : mint);
+// Four physical stations share a timeline with the captions and narration.
+function architecture(scene, part, metal, dark, gold) {
+  const camera = new T.OrthographicCamera(-4.5, 4.5, 3, -3, 0.1, 40);
+  camera.position.z = 12;
+  const root = new T.Group();
+  scene.add(root);
+  const white = new T.MeshStandardMaterial({ color: 0xe4f5ff });
+  const blue = new T.MeshStandardMaterial({ color: 0x216dd2 });
+  const glow = new T.MeshBasicMaterial({ color: 0x6ffcef });
+  const sun = new T.MeshBasicMaterial({ color: 0xffda70 });
+  const positions = [
+    [-2.25, 1.86],
+    [2.25, 1.86],
+    [2.25, -1.14],
+    [-2.25, -1.14],
+  ];
+  const nodes = positions.map(([x, y], n) => {
+    const station = new T.Group();
+    root.add(station);
+    station.position.set(x, y, 0);
+    const platform = new T.Group();
+    station.add(platform);
+    platform.rotation.set(0.37, -0.42, 0);
+    part(platform, 1.93, 0.2, 1.1, 0.09, dark, 0, -0.53, 0);
+    const stripe = part(platform, 1.92, 0.065, 1.09, 0.03, metal, 0, -0.415, 0);
+    part(platform, 1.87, 0.09, 1.06, 0.04, blue, 0, -0.35, 0);
+    const designs = [0, 1, 2].map((ch) => {
+      const model = new T.Group();
+      platform.add(model);
+      const box = (m, x, y, z, w, h, d, r = 0.04) =>
+        part(model, w, h, d, r, m, x, y, z);
+      function cyl(m, x, y, z, r, h, front = false) {
+        const mesh = new T.Mesh(new T.CylinderGeometry(r, r, h, 28), m);
+        mesh.position.set(x, y, z);
+        if (front) mesh.rotation.x = Math.PI / 2;
+        model.add(mesh);
+        return mesh;
       }
-      box(48, 425, 858, 80, 18, blue);
-      text(
-        step
-          ? "How do you reverse a list?"
-          : "Data structures      /      Start interview   →",
-        80,
-        478,
-        37,
-      );
-    } else if (step === 2) {
-      [
-        "function reverse(list) {",
-        "    return [...list].reverse()",
-        "}",
-      ].forEach((s, k) =>
-        text(
-          s.slice(0, Math.max(0, Math.floor(t * 85 - k * 25))),
-          66,
-          252 + 76 * k,
-          40,
-          k === 1 ? mint : gold,
-        ),
-      );
-      text("●   Voice session active", 60, 484, 30, light);
-    } else {
-      ["Primary service", "Backup service"].forEach((s, k) => {
-        box(45, 210 + 150 * k, 865, 122, 20, k ? blue : "#172f52");
-        text(s, 80, 286 + 150 * k, 38);
-        text(
-          k ? (p < 0.6 ? "Linking…" : "Online") : "Offline",
-          680,
-          286 + 150 * k,
-          36,
-          k ? mint : gold,
+      const kind = ch * 4 + n;
+      if (kind === 0) {
+        box(white, 0, 0.2, 0, 1.55, 0.9, 0.57, 0.12);
+        box(metal, -0.42, 0.7, 0, 0.55, 0.16, 0.34);
+        cyl(dark, 0.12, 0.21, 0.38, 0.4, 0.27, true);
+        cyl(blue, 0.12, 0.21, 0.55, 0.3, 0.1, true);
+        cyl(glow, 0.12, 0.21, 0.62, 0.16, 0.05, true);
+        cyl(gold, -0.55, 0.45, 0.31, 0.07, 0.06, true);
+      } else if (kind === 1) {
+        for (let u = -1; u <= 1; u++)
+          for (let v = -1; v <= 1; v++)
+            box(
+              [gold, metal, white][v + 1],
+              u * 0.42,
+              0.3 + v * 0.4,
+              0,
+              0.355,
+              0.345,
+              0.27,
+            );
+      } else if (kind === 2) {
+        box(blue, 0, 0.3, 0, 1.28, 1.17, 0.28);
+        box(dark, 0, 0.3, 0.16, 0.92, 0.83, 0.12);
+        box(gold, 0, 0.3, 0.24, 0.58, 0.5, 0.09);
+        for (let a = -2; a <= 2; a++)
+          for (const side of [-1, 1]) {
+            box(white, side * 0.72, 0.3 + a * 0.2, 0, 0.23, 0.08, 0.09);
+            box(white, a * 0.22, 0.3 + side * 0.66, 0, 0.09, 0.22, 0.09);
+          }
+      } else if (kind === 3 || kind === 11) {
+        box(metal, 0, 0.29, 0, 1.86, 1.15, 0.16);
+        box(dark, 0, 0.29, 0.1, 1.72, 1.01, 0.06);
+        if (kind === 3) {
+          for (const x of [-0.4, 0.35]) {
+            cyl(white, x, 0.47, 0.16, 0.115, 0.12, true);
+            box(metal, x, 0.11, 0.16, 0.33, 0.4, 0.1);
+            for (const side of [-1, 1]) {
+              box(glow, x + side * 0.27, 0.29, 0.22, 0.035, 0.81, 0.035);
+              box(glow, x, 0.29 + side * 0.4, 0.22, 0.57, 0.035, 0.035);
+            }
+          }
+        } else
+          for (let k = 0; k < 3; k++) {
+            cyl(
+              [gold, white, blue][k],
+              -0.61,
+              0.57 - k * 0.28,
+              0.17,
+              0.09,
+              0.05,
+              true,
+            );
+            box(
+              [gold, white, blue][k],
+              0.15 - k * 0.12,
+              0.57 - k * 0.28,
+              0.17,
+              1.13 - k * 0.24,
+              0.13,
+              0.06,
+            );
+          }
+      } else if (kind === 4) {
+        box(white, 0, 0.45, 0, 0.62, 1, 0.58, 0.28);
+        for (let k = 0; k < 4; k++)
+          box(dark, 0, 0.29 + k * 0.14, 0.29, 0.42, 0.054, 0.05);
+        const arc = new T.Mesh(
+          new T.TorusGeometry(0.48, 0.055, 8, 32, Math.PI),
+          gold,
         );
-      });
+        arc.rotation.z = Math.PI;
+        arc.position.y = 0.35;
+        model.add(arc);
+        cyl(metal, 0, -0.19, 0, 0.08, 0.34);
+      } else if (kind === 5) {
+        const gem = new T.Mesh(new T.OctahedronGeometry(0.7), gold);
+        gem.position.y = 0.39;
+        model.add(gem);
+        const halo = new T.Mesh(new T.TorusGeometry(0.96, 0.033, 8, 44), glow);
+        halo.rotation.x = 1.3;
+        halo.rotation.y = 0.42;
+        halo.position.y = 0.34;
+        model.add(halo);
+      } else if (kind === 6) {
+        for (let k = 0; k < 11; k++)
+          box(k % 2 ? glow : gold, (k - 5) * 0.16, 0.23, 0, 0.1, 0.94, 0.23);
+      } else if (kind === 7) {
+        box(white, 0, 0.38, 0, 1.32, 1.05, 0.77, 0.22);
+        box(dark, 0, 0.4, 0.36, 1.12, 0.75, 0.2, 0.12);
+        for (const x of [-0.23, 0.23])
+          box(glow, x, 0.52, 0.48, 0.1, 0.21, 0.05);
+        box(gold, 0, 0.23, 0.48, 0.4, 0.08, 0.05);
+      } else if (kind === 8) {
+        box(blue, 0, 0.36, 0, 1.69, 1.05, 0.46, 0.18);
+        box(blue, -0.42, -0.1, 0, 0.32, 0.32, 0.32).rotation.z = 0.6;
+        for (let j = -1; j <= 1; j++)
+          cyl(white, 0.41 * j, 0.38, 0.25, 0.117, 0.1, true);
+      } else if (kind === 9) {
+        box(white, 0, 0.32, 0, 1.22, 1.23, 0.23, 0.1);
+        box(blue, 0, 0.86, 0.1, 0.7, 0.22, 0.12);
+        box(blue, -0.23, 0.2, 0.2, 0.45, 0.14, 0.14).rotation.z = -0.81;
+        box(blue, 0.15, 0.31, 0.2, 0.81, 0.14, 0.14).rotation.z = 0.81;
+      } else {
+        for (let k = 0; k < 3; k++) {
+          cyl(k === 1 ? metal : blue, 0, -0.12 + k * 0.4, 0, 0.68, 0.33);
+          cyl(k === 2 ? gold : white, 0, 0.05 + k * 0.4, 0, 0.68, 0.038);
+        }
+      }
+      return model;
+    });
+    return { station, platform, stripe, designs, n };
+  });
+  const routes = positions.slice(1).map(([x, y], k) => {
+    const start = new T.Vector3(...positions[k], -0.5),
+      end = new T.Vector3(x, y, -0.5);
+    const dir = end.clone().sub(start).normalize();
+    if (k === 1) {
+      // Route around the label under the top-right station.
+      start.x += 1.45;
+      end.x += 1.45;
     }
-  } else if (n === 1) {
-    text(
-      ["Assign a task", "Work in progress", "Manager review", "Team overview"][
-        step
-      ],
-      45,
-      161,
-      44,
+    start.addScaledVector(dir, k === 1 ? 0.2 : 1.18);
+    end.addScaledVector(dir, k === 1 ? -0.2 : -1.18);
+    const path = new T.Line(
+      new T.BufferGeometry().setFromPoints([start, end]),
+      new T.LineBasicMaterial({ color: 0x6dbdec }),
     );
-    if (step === 3) {
-      ["Approved", "In review", "Overdue"].forEach((s, j) => {
-        text(s, 54, 255 + j * 104, 34);
-        box(288, 222 + j * 104, 605, 38, 16, "#1b385f");
-        box(
-          288,
-          222 + j * 104,
-          [565, 315, 112][j] * p + 2,
-          38,
-          16,
-          [mint, light, gold][j],
-        );
+    const tip = new T.Mesh(new T.ConeGeometry(0.1, 0.24, 10), glow);
+    tip.position.copy(end);
+    tip.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir);
+    const dot = new T.Mesh(new T.SphereGeometry(0.09, 12, 8), sun);
+    root.add(path, tip, dot);
+    return { start, end, dot };
+  });
+  return {
+    root,
+    camera,
+    animate(ch, step, t) {
+      const wave = Math.sin(t * Math.PI * 4);
+      nodes.forEach(({ station, platform, stripe, designs, n }) => {
+        const active = n === step;
+        station.scale.setScalar(active ? 1.09 : 0.91);
+        platform.rotation.y = -0.35 + (active ? 0.26 * wave : 0);
+        stripe.material = active ? sun : metal;
+        designs.forEach((m, index) => {
+          m.visible = index === ch;
+        });
+        const m = designs[ch];
+        m.position.y = active ? 0.055 * (1 + wave) : 0;
+        if (ch === 1 && n === 2)
+          m.children.forEach(
+            (bar, k) =>
+              (bar.scale.y = active
+                ? 0.63 + 0.4 * Math.sin(k * 2 + t * 34)
+                : 0.6),
+          );
+        if (ch === 1 && n === 1) m.children[0].rotation.y = t * Math.PI * 2;
       });
-    } else {
-      box(46, 206, 862, 289, 24, white);
-      text("Review the new website", 82, 281, 44, navy);
-      dot(112, 347, 27, blue);
-      text("A", 101, 358, 29);
-      text("Asha    /    Due Friday", 160, 361, 34, navy);
-      box(83, 407, 775, 20, 10, "#d4e1f9");
-      box(
-        83,
-        407,
-        775 * ([0, 0.25, 0.75][step] + p * [0.25, 0.5, 0.25][step]) + 1,
-        20,
-        10,
-        blue,
-      );
-      text(
-        [
-          "Assigned",
-          "Changes synced",
-          p < 0.8 ? "Awaiting review" : "Approved",
-        ][step],
-        84,
-        474,
-        30,
-        blue,
-      );
-    }
-  } else if (n === 2) {
-    box(40, 119, 880, 384, 13, "#3a6080");
-    for (let a = 0; a < 7; a++) {
-      box(60 + a * 122, 140, 100, 106, 2, "#7799b7");
-      box(60 + a * 122, 268, 100, 178, 2, "#244564");
-    }
-    const x = step ? 390 : 145 + 245 * p;
-    person(x, 300);
-    if (step) {
-      c.strokeStyle = gold;
-      c.lineWidth = 6;
-      c.strokeRect(x - 87, 220, 174, 240);
-      box(487, 224, 398, 66, 8, gold);
-      text(
-        step === 3 ? "Review footage" : "Helmet missing",
-        509,
-        268,
-        35,
-        navy,
-      );
-    }
-    if (step <= 1) box(46, 130 + t * 354, 868, 5, 2, mint);
-    box(55, 134, 323, 50, 6, navy);
-    text("CAM 02    /    10:42", 75, 169, 29);
-    if (step === 2) text("Alert sent", 540, 370, 42);
-  } else {
-    text(
-      ["Choose photo", "Upload queue", "Align portrait", "Badge ready"][step],
-      48,
-      165,
-      39,
-    );
-    if (step === 1) {
-      ["Photo 01", "Photo 02", "Photo 03"].forEach((s, j) => {
-        text(s, 60, 250 + j * 100, 34);
-        box(258, 217 + j * 100, 618, 38, 10, blue);
-        box(
-          258,
-          217 + j * 100,
-          615 * Math.max(0, p - 0.28 * j) + 1,
-          38,
-          10,
-          mint,
-        );
+      routes.forEach(({ start, end, dot }, k) => {
+        dot.visible = k === Math.min(2, step);
+        dot.position.lerpVectors(start, end, (t * 5) % 1);
       });
-    } else {
-      c.save();
-      c.translate(659, 315);
-      c.rotate(step === 2 ? -0.5 * (1 - p) : 0);
-      box(-194, -190, 388, 381, 23, step === 3 ? gold : white);
-      box(-173, -168, 346, 271, 15, light);
-      person(0, -50);
-      text(step === 3 ? "EVENT PASS" : "Portrait", -120, 158, 36, navy);
-      c.restore();
-      text(["Upload", "", "Face found", "ID saved"][step], 58, 292, 46, mint);
-      box(46, 354, 342, 75, 18, blue);
-      text(
-        ["Select frame", "", "Auto rotate", "Preview ID"][step],
-        78,
-        405,
-        36,
-      );
-      if (step === 2) box(505, 170 + 229 * p, 308, 6, 2, gold);
-    }
-  }
+    },
+  };
 }
 
 export function studio(el, sources, refresh) {
@@ -233,17 +214,18 @@ export function studio(el, sources, refresh) {
     return img;
   });
   let lastImage = null;
-  function renderScreen(ctx, i, t, photos) {
-    const image = photos && captures[i >> 2];
+  function renderScreen(ctx, i) {
+    const image = captures[Math.floor(i / 5)];
     if (image && image.naturalWidth) {
       if (image === lastImage) return false;
       ctx.drawImage(image, 0, 0, 960, 540);
       lastImage = image;
       el.dataset.screen = image.getAttribute("src");
     } else {
-      display(ctx, i, t);
+      ctx.fillStyle = "#0a2040";
+      ctx.fillRect(0, 0, 960, 540);
       lastImage = null;
-      el.dataset.screen = "animation";
+      el.dataset.screen = "loading";
     }
     return true;
   }
@@ -260,8 +242,22 @@ export function studio(el, sources, refresh) {
     el.height = 540;
     const fallback = el.getContext("2d");
     return {
-      draw(i, t, photos) {
-        renderScreen(fallback, i, t, photos);
+      draw(i) {
+        if (i % 5 === 0) renderScreen(fallback, i);
+        else {
+          fallback.clearRect(0, 0, 960, 540);
+          lastImage = null;
+          fallback.font = "bold 92px sans-serif";
+          fallback.textAlign = "center";
+          for (let k = 0; k < 4; k++) {
+            fallback.fillStyle = k === (i % 5) - 1 ? "#ffda81" : "#87c6ff";
+            fallback.fillText(
+              String(k + 1),
+              [240, 720, 720, 240][k],
+              k < 2 ? 154 : 424,
+            );
+          }
+        }
       },
       dispose: release,
     };
@@ -336,21 +332,49 @@ export function studio(el, sources, refresh) {
   const rim = new T.DirectionalLight(0xffd794, 3);
   rim.position.set(5, 2, -2);
   scene.add(rim);
+  const graph = architecture(scene, part, metal, dark, gold);
+  function smooth(x) {
+    const u = Math.min(1, Math.max(0, x));
+    return u * u * (3 - 2 * u);
+  }
   return {
-    draw(i, t, photos) {
-      if (renderScreen(c, i, t, photos)) texture.needsUpdate = true;
-      const a = Math.PI * 2 * t;
-      rig.rotation.y = 0.18 * Math.cos(i * 1.57 + t * 1.57);
-      rig.position.y = 0.055 * Math.sin(a);
-      panel.rotation.x =
-        -0.11 - (i % 4 === 0 ? 0.52 * (1 - Math.min(t * 5, 1)) ** 3 : 0);
-      rig.scale.setScalar(0.94 + 0.045 * Math.sin(t * Math.PI));
-      renderer.render(scene, camera);
+    draw(i, t, still) {
+      const step = i % 5,
+        ch = Math.floor(i / 5);
+      rig.visible = step === 0;
+      graph.root.visible = !rig.visible;
+      if (step === 0) {
+        if (renderScreen(c, i)) texture.needsUpdate = true;
+        el.dataset.phase = "screenshot";
+        const close = still ? 0 : smooth((t - 0.825) / 0.115);
+        const drop = still ? 0 : smooth((t - 0.94) / 0.06);
+        const opening = still || ch === 0 ? 1 : smooth(t / 0.075);
+        // The hinge rotates toward the keyboard. Match the base depth to the lid as it folds.
+        panel.rotation.x = -0.1 + 1.67 * close;
+        panel.position.y = -1.86 + 0.32 * close;
+        panel.scale.y = 1 - 0.279 * close;
+        rig.rotation.y = 0.18 * Math.cos(t * Math.PI);
+        rig.rotation.x = 0.1 * close;
+        rig.position.y =
+          0.055 * Math.sin(t * Math.PI * 2) +
+          0.68 * close -
+          3.6 * drop -
+          0.25 * (1 - opening);
+        rig.scale.setScalar(0.94 + 0.045 * Math.sin(t * Math.PI) - 0.14 * drop);
+        if (close > 0) el.dataset.phase = "closing";
+        renderer.render(scene, camera);
+      } else {
+        el.dataset.phase = "architecture";
+        el.dataset.screen = "stage-" + step;
+        graph.root.scale.setScalar(still ? 1 : 0.85 + 0.15 * smooth(t / 0.07));
+        graph.animate(ch, step - 1, t);
+        renderer.render(scene, graph.camera);
+      }
     },
     dispose() {
       release();
       scene.traverse((o) => {
-        if (o.isMesh) {
+        if (o.isMesh || o.isLine) {
           o.geometry.dispose();
           o.material.dispose();
           o.dispose?.();

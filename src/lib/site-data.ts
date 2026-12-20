@@ -2,7 +2,7 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://tagveda.com";
 
 export const COMPANY = {
-  name: "TAGVEDA ENTERPRISES",
+  name: "Tagveda",
   shortName: "TAGVEDA",
   type: "IT & ITES",
   ceo: "Anurag Gupta",

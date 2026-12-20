@@ -6,7 +6,7 @@ import { Mail, Phone, MapPin } from "lucide-react";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Contact TAGVEDA ENTERPRISES in Navi Mumbai for IT services, custom web and mobile application development, software engineering, and AI solutions.",
+    "Contact Tagveda in Navi Mumbai for IT services, custom web and mobile application development, software engineering, and AI solutions.",
   alternates: {
     canonical: "/contact",
   },

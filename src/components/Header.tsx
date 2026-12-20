@@ -71,7 +71,7 @@ export function Header() {
             priority
           />
           <span>
-            Tagveda<small>Enterprises</small>
+            Tagveda
           </span>
         </Link>
         <div className="head-actions">

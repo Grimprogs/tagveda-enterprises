@@ -162,7 +162,7 @@ export async function POST(request: NextRequest) {
     });
 
     const plainTextBody = [
-      "New Project Enquiry — TAGVEDA ENTERPRISES",
+      "New Project Enquiry — Tagveda",
       "----------------------------------------",
       `Name: ${name}`,
       `Email: ${email}`,
@@ -187,7 +187,7 @@ export async function POST(request: NextRequest) {
       {
         status: "sent",
         message:
-          "Thank you. Your enquiry has been dispatched to TAGVEDA ENTERPRISES.",
+          "Thank you. Your enquiry has been dispatched to Tagveda.",
       },
       { status: 200 }
     );

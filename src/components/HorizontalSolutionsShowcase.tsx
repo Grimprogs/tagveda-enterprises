@@ -12,8 +12,7 @@ import {
   ArrowUpRight,
   Mic,
   ScanEye,
-  Globe,
-  LayoutDashboard,
+  Users,
   Maximize,
   Minimize,
 } from "lucide-react";
@@ -23,26 +22,24 @@ import { ENGINEERING_PROJECTS } from "@/lib/site-data";
 import script from "./tour.json";
 import s from "./Tour.module.css";
 
-const ids = ["dev-interview-bot", "ztasks", "zeexai", "hac-builder-backend"];
+import times from "./tourTimes.json";
+const ids = ["zeexai", "dev-interview-bot", "uprise-bot"];
 const screens = ids.map((id) => "/projects/" + id + ".jpg");
-const names = [
-  "Voice assistants",
-  "Dashboards",
-  "Computer vision",
-  "Web platforms",
+const names = ["Computer vision", "AI interviews", "Community bot"];
+const icons = [ScanEye, Mic, Users];
+const labels = [
+  ["OpenCV", "Resize", "ONNX", "Filter boxes"],
+  ["Mic input", "Gemini Live", "Audio queue", "3D avatar"],
+  ["Discord", "Check XP", "Prisma", "Leaderboard"],
 ];
-const icons = [Mic, LayoutDashboard, ScanEye, Globe];
-const times = [
-  0, 6.87, 13.825, 20.695, 28.611, 35.908, 43.674, 50.544, 59.867, 67.633,
-  75.079, 82.93, 90.206, 97.503, 104.949, 112.736, 120.31,
-];
-const total = times[16];
+const size = 5;
+const total = Math.ceil(times[script.length]);
 function stamp(t: number) {
   return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
 }
 function stepAt(t: number) {
   return Math.min(
-    15,
+    script.length - 1,
     times.findLastIndex((v) => v <= t),
   );
 }
@@ -59,18 +56,12 @@ export function HorizontalSolutionsShowcase() {
     [time, seek] = useState(0),
     [full, expand] = useState(false),
     [error, fail] = useState(false);
-  const [photos, setPhotos] = useState(true);
-  const screenMode = useRef(true),
-    redraw = useRef(() => {});
-  function changeScreen() {
-    screenMode.current = !screenMode.current;
-    setPhotos(screenMode.current);
-    redraw.current();
-  }
   const userPaused = useRef(false);
   const ready = useCallback(() => {}, []);
   const i = stepAt(time),
-    chapter = Math.floor(i / 4),
+    chapter = Math.floor(i / size),
+    step = i % size,
+    photos = step === 0,
     project = ENGINEERING_PROJECTS.find((p) => p.id === ids[chapter])!;
   useEffect(() => {
     const section = root.current!,
@@ -131,7 +122,11 @@ export function HorizontalSolutionsShowcase() {
         letter.current =
           words[Math.floor(progress * words.length * 1.06)] || ".";
         if (!reduced.matches || j !== previous)
-          model.draw(j, reduced.matches ? 0.82 : progress, screenMode.current);
+          model.draw(
+            j,
+            reduced.matches ? 0.5 : Math.min(1, progress),
+            reduced.matches,
+          );
         previous = j;
         last = now;
         el.dataset.loaded = "true";
@@ -146,7 +141,7 @@ export function HorizontalSolutionsShowcase() {
       previous = -1;
       queue();
     }
-    redraw.current = refresh;
+
     reduced.addEventListener("change", refresh);
     const events = ["play", "pause", "seeked", "ended"];
     events.forEach((event) => media.addEventListener(event, queue));
@@ -162,7 +157,7 @@ export function HorizontalSolutionsShowcase() {
       });
     return () => {
       disposed = true;
-      redraw.current = () => {};
+
       reduced.removeEventListener("change", refresh);
       events.forEach((event) => media.removeEventListener(event, queue));
       cancelAnimationFrame(frame);
@@ -203,7 +198,7 @@ export function HorizontalSolutionsShowcase() {
       className={s.tour}
       data-visible={visible}
       aria-label="How we build"
-      data-guide="Watch our four product demos with narration."
+      data-guide="See the product, then follow the data through each system."
     >
       <Particles />
       <audio
@@ -227,13 +222,10 @@ export function HorizontalSolutionsShowcase() {
           </h2>
           <button
             className={s.mode}
-            onClick={changeScreen}
-            role="switch"
-            aria-label="Animated demo"
-            aria-checked={!photos}
+            onClick={() => jump(times[chapter * size + (photos ? 1 : 0)])}
           >
-            <i />
-            {photos ? "Show animation" : "Show screenshot"}
+            {photos ? "See architecture" : "View screenshot"}{" "}
+            <ArrowUpRight size={16} />
           </button>
         </div>
         <div className={s.tabs}>
@@ -243,7 +235,7 @@ export function HorizontalSolutionsShowcase() {
               <button
                 key={label}
                 aria-pressed={chapter === n}
-                onClick={() => jump(times[n * 4])}
+                onClick={() => jump(times[n * size])}
               >
                 {chapter === n && (
                   <motion.i
@@ -261,15 +253,31 @@ export function HorizontalSolutionsShowcase() {
           <div className={s.copy}>
             <small>
               0{chapter + 1}　/　
-              {["DevInterview.AI", "ZTasks", "ZeexAI", "Builder ID"][chapter]}
+              {
+                [
+                  photos ? "ZeexAI" : "Drone_CV · Jetson",
+                  "DevInterview.AI",
+                  "UPRISE",
+                ][chapter]
+              }{" "}
+              · {photos ? "Overview" : step + "/4"}
             </small>
             <div key={i} className={s.caption}>
               <h3>{script[i][0]}</h3>
               <p>{script[i][1]}</p>
             </div>
             <div className={s.links}>
-              <a href={project.liveUrl} target="_blank" rel="noreferrer">
-                Open project <ArrowUpRight size={17} />
+              <a
+                href={project.liveUrl || project.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {chapter === 0
+                  ? "Visit ZeexAI"
+                  : project.liveUrl
+                    ? "Open project"
+                    : "View on GitHub"}{" "}
+                <ArrowUpRight size={17} />
               </a>
               <a href="/contact">Discuss a project</a>
             </div>
@@ -288,6 +296,21 @@ export function HorizontalSolutionsShowcase() {
               >
                 <Maximize size={16} />
               </a>
+            )}
+            {!photos && (
+              <div className={s.nodes} aria-label="Architecture steps">
+                {labels[chapter].map((name, n) => (
+                  <button
+                    key={name}
+                    aria-pressed={step === n + 1}
+                    onClick={() => jump(times[chapter * size + n + 1])}
+                  >
+                    <span>
+                      {n + 1}　{name}
+                    </span>
+                  </button>
+                ))}
+              </div>
             )}
             {visible && (
               <div className={s.host}>
@@ -344,7 +367,7 @@ export function HorizontalSolutionsShowcase() {
             </button>
             <button
               aria-label="Next step"
-              disabled={i === 15}
+              disabled={i === script.length - 1}
               onClick={() => jump(times[i + 1])}
             >
               <SkipForward />

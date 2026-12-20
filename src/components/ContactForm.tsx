@@ -42,7 +42,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function buildMailtoLink(form: FormState): string {
   const subject = `[TAGVEDA Enquiry] ${form.service} — ${form.name || "Project Inquiry"}`;
   const body = [
-    "Hello TAGVEDA ENTERPRISES,",
+    "Hello Tagveda,",
     "",
     `Name: ${form.name}`,
     `Business Email: ${form.email}`,
@@ -161,7 +161,7 @@ export function ContactForm({ initialService }: { initialService?: string }) {
         kind: "sent",
         message:
           data.message ||
-          "Thank you. Your project enquiry has been sent to TAGVEDA ENTERPRISES.",
+          "Thank you. Your project enquiry has been sent to Tagveda.",
       });
       setForm({
         name: "",

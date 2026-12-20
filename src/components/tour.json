@@ -1,66 +1,62 @@
 [
   [
-    "Practise an interview",
-    "With DevInterview, you can practise a coding interview out loud. Pick a topic and start a conversation."
+    "See what cameras can flag",
+    "ZeexAI helps teams spot missing safety gear in camera footage. Let’s look inside a separate vision project, Drone_CV, to see how person detection works."
   ],
   [
-    "Speak your answer",
-    "The microphone sends your voice to the interviewer as you speak. You can explain your approach while writing code."
+    "Start with one frame",
+    "On the Jetson, OpenCV reads an image and switches its colors to red, green and blue, the order the model expects."
   ],
   [
-    "Connect voice and code",
-    "We put a live voice model and a code editor in the same workspace, so you can talk through each line."
+    "Prepare the pixels",
+    "We resize the frame to a square and scale the pixel values. This gives the detector a consistent input, whatever the original image size."
   ],
   [
-    "Keep talking",
-    "If the main voice service drops, a backup model takes over. You can keep practising without starting a new interview."
+    "Find possible matches",
+    "The ONNX runtime runs the detector. It returns boxes around possible people, each with a score. We discard the weakest matches."
   ],
   [
-    "Give work an owner",
-    "In ZTasks, a manager assigns a task and sets a deadline. The team member sees it on their phone."
+    "Count each person once",
+    "Several boxes may mark the same person. OpenCV removes overlapping duplicates, then draws the remaining boxes and reports a count."
   ],
   [
-    "Track each change",
-    "We connect the mobile app and the web dashboard to the same task record. Move a task forward, and both views update."
+    "Practice a coding interview",
+    "In DevInterview, you can explain a solution out loud while you write code. Here’s how the interviewer listens and answers."
   ],
   [
-    "Ask for approval",
-    "When the work is ready, the app notifies the manager. They can review the task and approve it or send it back."
+    "Capture your voice",
+    "Your browser captures the microphone signal. Web Audio converts it into small chunks of audio that the interview service can send right away."
   ],
   [
-    "See what’s left",
-    "We use account roles to decide who sees each report. Managers can spot overdue work while team members focus on their own tasks."
+    "Stream the conversation",
+    "A WebSocket keeps the connection to Gemini Live open. The app can also send code context, so the interviewer can discuss your solution."
   ],
   [
-    "Connect a camera",
-    "Zeex AI helps safety teams review factory footage. We connect existing cameras to a computer at the site."
+    "Play the reply in order",
+    "As the answer arrives, the browser decodes the audio and queues each piece behind the last one. You hear a continuous reply."
   ],
   [
-    "Check for safety gear",
-    "A vision model checks each frame for people and protective equipment. Here, a worker enters without a helmet."
+    "Give the voice a face",
+    "The audio level drives the avatar’s mouth. Three.js draws the character beside your editor, so you can keep coding while it speaks."
   ],
   [
-    "Flag the moment",
-    "We turn a possible safety issue into an alert with a time and camera location, so the team can find the right footage."
+    "Reward a new member",
+    "UPRISE automates onboarding for a Discord community. Follow a new member from their first verification request to their place on the leaderboard."
   ],
   [
-    "Review the evidence",
-    "A supervisor opens the alert and checks the frame. A person makes the final call on what to do next."
+    "Verify the member",
+    "A Discord command opens a form. The bot sends a one-time code by email and checks it before completing verification."
   ],
   [
-    "Create an event ID",
-    "Builder ID turns an attendee’s photo into an event badge. Choose an event frame and upload a portrait."
+    "Check for repeat rewards",
+    "The points service looks for an earlier verification bonus. If the member already earned it, the service skips the second award."
   ],
   [
-    "Keep the line moving",
-    "We put each upload in a queue. While one photo is processing, the registration desk can accept the next one."
+    "Record the points",
+    "For a new award, Prisma updates the balance and records the reason in a single database transaction. Both changes succeed or fail together."
   ],
   [
-    "Fit the portrait",
-    "An image processor turns the photo upright, locates the face and fits the portrait inside the selected frame."
-  ],
-  [
-    "Deliver the badge",
-    "We save the finished badge and a smaller preview. Staff can check the result before sharing the ID with the attendee."
+    "Show the standings",
+    "The web console requests the leaderboard from the Express server. Organizers can see the rankings and check the points ledger to explain a change."
   ]
 ]

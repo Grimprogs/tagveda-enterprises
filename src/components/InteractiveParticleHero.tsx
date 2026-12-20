@@ -324,7 +324,7 @@ export function InteractiveParticleHero() {
           <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white p-1 ring-1 ring-[#D3AF3E]/40">
             <Image
               src="/logo.png"
-              alt="TAGVEDA ENTERPRISES logo"
+              alt="Tagveda logo"
               width={36}
               height={36}
               unoptimized
@@ -347,7 +347,7 @@ export function InteractiveParticleHero() {
         </h1>
 
         <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          TAGVEDA ENTERPRISES helps businesses turn ideas into working
+          Tagveda helps businesses turn ideas into working
           software—from clean company websites and mobile apps to custom
           dashboards, automation, and practical AI tools.
         </p>

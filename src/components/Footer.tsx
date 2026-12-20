@@ -12,7 +12,7 @@ export function Footer() {
         <div className="foot-grid">
           <div>
             <Link href="/" className="foot-brand">
-              Tagveda <em>Enterprises</em>
+              Tagveda
             </Link>
             <p>{COMPANY.location.full}</p>
             <a href={"mailto:" + COMPANY.email}>
@@ -39,7 +39,7 @@ export function Footer() {
           </div>
         </div>
         <div className="credits">
-          <span>© {new Date().getFullYear()} Tagveda Enterprises</span>
+          <span>© {new Date().getFullYear()} Tagveda</span>
           <a href="/guide/credits.txt">Avatar by pixiv VRoid Project</a>
           <Link href="/privacy-policy">Privacy policy</Link>
           <Link href="/terms">Terms of service</Link>

@@ -62,7 +62,7 @@ section.tour:global(#solutions) {
 }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   border: 1px solid #b7d9ff38;
   border-radius: 22px;
@@ -295,11 +295,12 @@ section.tour:global(#solutions) {
     display: none;
   }
   .tabs {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 4px;
   }
   .tabs button {
-    font-size: 13px;
+    font-size: 12px;
+    flex-direction: column;
     gap: 5px;
     min-height: 40px;
     padding: 5px 2px;
@@ -335,7 +336,7 @@ section.tour:global(#solutions) {
   }
   .actions .voice {
     padding: 0 11px;
-    font-size: 13px;
+    font-size: 12px;
     gap: 5px;
   }
   .tracks {
@@ -368,35 +369,6 @@ section.tour:global(#solutions) {
   font-size: 16px;
   cursor: pointer;
   min-height: 44px;
-}
-.mode i {
-  width: 42px;
-  background: #294568;
-  border: 1px solid #799abb;
-  padding: 3px;
-  border-radius: 30px;
-  transition: background 0.23s;
-}
-.mode i:before {
-  content: "";
-  display: block;
-  width: 16px;
-  height: 16px;
-  background: white;
-  border-radius: 50%;
-  transition:
-    translate 0.25s,
-    scale 0.15s;
-}
-.mode[aria-checked="true"] i {
-  background: #ffd879;
-}
-.mode[aria-checked="true"] i:before {
-  translate: 18px;
-  background: #0c2244;
-}
-.mode:active i:before {
-  scale: 1.22 0.75;
 }
 .zoom {
   position: absolute;
@@ -434,5 +406,72 @@ section.tour:global(#solutions) {
 @media (max-width: 355px) {
   .header {
     flex-wrap: wrap;
+  }
+}
+
+.mode {
+  color: #ffda81;
+}
+.nodes {
+  position: absolute;
+  inset: 0 20% 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  pointer-events: none;
+}
+.nodes button {
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding-bottom: 2%;
+  border-radius: 14px;
+}
+.nodes button:nth-child(3) {
+  grid-column: 2;
+  grid-row: 2;
+}
+.nodes span {
+  border: 1px solid #659ad6;
+  background: #071c36ed;
+  border-radius: 24px;
+  color: white;
+  padding: 6px 12px;
+  font-size: clamp(14px, 1.15vw, 20px);
+  font-weight: 650;
+  transition: background 0.2s;
+}
+.nodes button[aria-pressed="true"] span,
+.nodes button:hover span {
+  background: #ffda81;
+  color: #081936;
+  border-color: #ffe9b8;
+}
+@media (max-width: 680px) {
+  .nodes span {
+    padding: 3px 6px;
+    font-size: clamp(10px, 3vw, 15px);
+  }
+  .tabs button {
+    line-height: 1.15;
+    min-height: 56px;
+  }
+  .caption {
+    min-height: 215px;
+  }
+  .header {
+    flex-wrap: nowrap;
+  }
+  .mode {
+    font-size: 11px;
+    gap: 2px;
+  }
+  .header h2 {
+    font-size: clamp(22px, 7vw, 36px);
+  }
+  .copy small {
+    letter-spacing: 0.03em;
   }
 }

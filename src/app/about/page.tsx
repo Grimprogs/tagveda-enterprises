@@ -7,7 +7,7 @@ import { ContactBanner } from "@/components/ContactBanner";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about TAGVEDA ENTERPRISES, an Indian IT & ITES technology firm led by CEO Anurag Gupta and CTO Aniket Patil in Navi Mumbai, focused on practical software engineering and AI solutions.",
+    "Learn about Tagveda, an Indian IT & ITES technology firm led by CEO Anurag Gupta and CTO Aniket Patil in Navi Mumbai, focused on practical software engineering and AI solutions.",
   alternates: {
     canonical: "/about",
   },
@@ -39,7 +39,7 @@ export default function AboutPage() {
         title="A software team in"
         accent="Navi Mumbai."
       >
-        Tagveda Enterprises builds websites, mobile apps and AI tools for
+        Tagveda builds websites, mobile apps and AI tools for
         businesses. Our work ranges from managing team tasks to analysing live
         camera feeds.
       </PageIntro>

@@ -43,7 +43,7 @@ export function BrandLoader({ intro = false }: { intro?: boolean }) {
           </div>
         </div>
         <div className={styles.name}>
-          Tagveda<span>Enterprises</span>
+          Tagveda
         </div>
         {!intro && <span className="sr-only">Loading page</span>}
       </div>

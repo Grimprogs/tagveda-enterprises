@@ -5,7 +5,7 @@ import { COMPANY } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Privacy Policy for TAGVEDA ENTERPRISES outlining enquiry data collection, usage, security, and contact details in Navi Mumbai, India.",
+    "Privacy Policy for Tagveda outlining enquiry data collection, usage, security, and contact details in Navi Mumbai, India.",
   alternates: {
     canonical: "/privacy-policy",
   },

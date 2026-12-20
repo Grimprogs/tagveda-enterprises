@@ -38,13 +38,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default:
-      "TAGVEDA ENTERPRISES | IT Services, Web Development & AI Solutions",
-    template: "%s | TAGVEDA ENTERPRISES",
+      "Tagveda | IT Services, Web Development & AI Solutions",
+    template: "%s | Tagveda",
   },
   description:
-    "TAGVEDA ENTERPRISES provides IT services in Navi Mumbai, custom web application development, software development services, and practical AI solutions for modern businesses.",
+    "Tagveda provides IT services in Navi Mumbai, custom web application development, software development services, and practical AI solutions for modern businesses.",
   keywords: [
-    "TAGVEDA ENTERPRISES",
+    "Tagveda",
     "IT services in Navi Mumbai",
     "web development company in Navi Mumbai",
     "custom web application development",
@@ -70,21 +70,21 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     siteName: COMPANY.name,
-    title: "TAGVEDA ENTERPRISES | IT Services, Web Development & AI Solutions",
+    title: "Tagveda | IT Services, Web Development & AI Solutions",
     description:
-      "TAGVEDA ENTERPRISES helps businesses transform ideas into digital products through IT services, custom web & app development, and intelligent AI solutions.",
+      "Tagveda helps businesses transform ideas into digital products through IT services, custom web & app development, and intelligent AI solutions.",
     images: [
       {
         url: "/logo.png",
         width: 512,
         height: 512,
-        alt: "TAGVEDA ENTERPRISES Emblem",
+        alt: "Tagveda Emblem",
       },
     ],
   },
   twitter: {
     card: "summary",
-    title: "TAGVEDA ENTERPRISES | IT Services, Web Development & AI Solutions",
+    title: "Tagveda | IT Services, Web Development & AI Solutions",
     description:
       "IT services in Navi Mumbai, custom web application development, software development, and intelligent AI solutions.",
     images: ["/logo.png"],

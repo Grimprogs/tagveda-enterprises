@@ -44,7 +44,7 @@ const cases = [
   [
     "DevInterview.AI",
     "Voice interviews",
-    "A developer wants to practise explaining their solution while writing code.",
+    "A developer wants to practice explaining their solution while writing code.",
     "Keep the editor and the interviewer together so the candidate can talk without leaving the exercise.",
     "Connect browser audio to the voice model, animate the avatar and provide a fallback if the live session drops.",
     "https://devinterviewbot.vercel.app",

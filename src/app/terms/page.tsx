@@ -5,7 +5,7 @@ import { COMPANY } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "Terms of Service governing website usage and project enquiries with TAGVEDA ENTERPRISES, Navi Mumbai, Maharashtra, India.",
+    "Terms of Service governing website usage and project enquiries with Tagveda, Navi Mumbai, Maharashtra, India.",
   alternates: {
     canonical: "/terms",
   },

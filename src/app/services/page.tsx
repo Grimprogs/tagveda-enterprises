@@ -8,7 +8,7 @@ import { ArrowUpRight, ArrowDown } from "lucide-react";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Explore IT services, custom web and mobile application development, backend APIs, database integration, and custom AI solutions offered by TAGVEDA ENTERPRISES in Navi Mumbai.",
+    "Explore IT services, custom web and mobile application development, backend APIs, database integration, and custom AI solutions offered by Tagveda in Navi Mumbai.",
   alternates: {
     canonical: "/services",
   },
