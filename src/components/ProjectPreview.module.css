@@ -10,7 +10,6 @@
   cursor: zoom-in;
 }
 .tile img,
-.mock,
 .dialog img {
   width: 100%;
   height: auto;
@@ -25,12 +24,30 @@
   border-radius: 8px;
   color: white;
 }
-.tile:has(.mock) .expand {
-  display: none;
+.diagram {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: radial-gradient(ellipse at 50% 35%, #17467d, #061830 75%);
+  border-radius: 16px;
+  cursor: pointer;
+}
+.diagram span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #ffda81;
+  font-weight: 600;
+  padding-bottom: 10px;
+}
+.dialog img {
+  max-height: 72dvh;
+  object-fit: contain;
 }
 .dialog {
   margin: auto;
-  width: min(94vw, 950px);
+  width: min(94vw, 1360px);
   max-height: 90dvh;
   border-radius: 18px;
   color: white;

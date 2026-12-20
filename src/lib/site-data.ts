@@ -292,6 +292,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
   },
   {
     id: "yogeshwar-dairy",
+    previewImage: "/projects/yogeshwar-dairy.jpg",
     title: "Yogeshwar Dairy",
     subtitle: "Promotional Storefront & Customer Portal",
     category: "Web Platforms",
@@ -409,6 +410,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
   },
   {
     id: "aegis-x-nidps",
+    previewImage: "/projects/aegis-x-nidps.jpg",
     title: "AEGIS-X (AI-NIDPS)",
     subtitle: "Explainable AI Network Intrusion Prevention",
     category: "AI & Computer Vision",
@@ -444,7 +446,6 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       ],
     },
     githubUrl: "https://github.com/Grimprogs/Traffic_MVP",
-    previewImage: "/projects/traffic-mvp.jpg",
   },
   {
     id: "drone-cv",
@@ -463,10 +464,10 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
         { label: "Jetson Runtime", detail: "C++ / Python inference", tier: "edge" },
       ],
     },
-    previewImage: "/projects/drone-cv.jpg",
   },
   {
     id: "hhgoa-rag",
+    previewImage: "/projects/hhgoa-rag.jpg",
     title: "HH Goa Voice RAG Chatbot",
     subtitle: "Multilingual Voice-Enabled RAG Pipeline (HH Goa '26)",
     category: "AI & Computer Vision",
@@ -486,6 +487,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
   },
   {
     id: "uprise-bot",
+    previewImage: "/projects/uprise-bot.jpg",
     title: "UPRISE Bot & Community Console",
     subtitle: "Discord Verification & Auditable XP Ledger",
     category: "Full-Stack & SaaS",

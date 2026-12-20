@@ -149,7 +149,14 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
   const guide = useRef<HTMLElement>(null);
   const [inPortfolio, setPortfolio] = useState(false);
 
-  const [docked, setDocked] = useState(false);
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const query = matchMedia("(max-width: 850px)");
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [mode, setMode] = useState<"auto" | "mini" | "open" | "hidden">("auto");
   const embedded = inPortfolio && mode === "auto";
   const [typing, setTyping] = useState(false);
@@ -157,7 +164,9 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
   const [voice, setVoice] = useState(false);
   const speech = useRef<SpeechSynthesisUtterance | null>(null);
   const [expired, setExpired] = useState("");
-  const expanded = mode === "open" || (mode === "auto" && expired !== message);
+  const compact = phone && !inline && !embedded;
+  const expanded =
+    mode === "open" || (!compact && mode === "auto" && expired !== message);
   useEffect(() => {
     if (inline || !message || mode !== "auto" || speaking || typing) return;
     const timer = setTimeout(() => setExpired(message), 5000);
@@ -192,12 +201,6 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
       frame = 0;
     function update() {
       frame = 0;
-      const story = main.querySelector("[data-product-story]");
-      setDocked(
-        !!story &&
-          story.getBoundingClientRect().bottom >=
-            73 + Math.min(innerHeight * 0.36, innerWidth * 0.82) - 2,
-      );
       const line = innerHeight * (innerWidth < 851 ? 0.62 : 0.5);
       const blocks = Array.from(
         document.querySelectorAll<HTMLElement>("[data-guide]"),
@@ -310,7 +313,7 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
       ref={guide}
       data-inline={inline}
       data-embedded={embedded}
-      data-docked={docked}
+      data-compact={compact}
       aria-label="Tagveda guide"
       className={s.guide}
     >
@@ -356,11 +359,15 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
         aria-expanded={expanded && !embedded}
         aria-label={expanded && !embedded ? "Collapse guide" : "Open guide"}
       >
-        <Avatar
-          ready={ready}
-          letter={letter}
-          talking={expanded && (typing || speaking)}
-        />
+        {compact && !expanded ? (
+          <span className={s.launch}>Guide</span>
+        ) : (
+          <Avatar
+            ready={ready}
+            letter={letter}
+            talking={expanded && (typing || speaking)}
+          />
+        )}
       </button>
     </aside>
   );

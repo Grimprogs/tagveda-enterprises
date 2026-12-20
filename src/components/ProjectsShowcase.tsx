@@ -148,7 +148,7 @@ export function ProjectsShowcase() {
                     setSelectedCategory(category);
                     setShowAll(false);
                   }}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
                     active
                       ? "border-[#0A2342] bg-[#0A2342] text-white"
                       : "border-slate-200 bg-white text-[#4A586B] hover:border-slate-300 hover:text-[#0A2342]"
@@ -156,7 +156,7 @@ export function ProjectsShowcase() {
                 >
                   <span>{category}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.2 text-[10px] ${
+                    className={`rounded-full px-1.5 py-0.2 text-xs ${
                       active
                         ? "bg-white/15 text-slate-200"
                         : "bg-slate-100 text-slate-500"
@@ -182,15 +182,20 @@ export function ProjectsShowcase() {
                   delay: Math.min(idx, 8) * 0.025,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="grid gap-5 py-8 items-center md:grid-cols-[28%_1fr] lg:grid-cols-[24%_1fr_28%] lg:gap-9"
+                className="grid gap-5 py-8 items-center md:grid-cols-[42%_minmax(0,1fr)] lg:grid-cols-[46%_minmax(0,1fr)] lg:gap-x-12 lg:py-12"
               >
-                <ProjectPreview project={project} />
+                <div className="min-w-0 md:row-span-2">
+                  <ProjectPreview
+                    project={project}
+                    onDiagram={() => setActiveDiagram(project)}
+                  />
+                </div>
                 <div>
-                  <span className="text-xs font-semibold text-[#805f12]">
+                  <span className="text-base font-semibold text-[#805f12]">
                     {project.category}
                   </span>
 
-                  <h3 className="mt-1 text-2xl font-semibold tracking-tight text-[#0A2342]">
+                  <h3 className="mt-1 text-3xl lg:text-4xl font-semibold tracking-tight text-[#0A2342]">
                     {project.liveUrl || project.githubUrl ? (
                       <a
                         href={project.liveUrl || project.githubUrl}
@@ -205,22 +210,22 @@ export function ProjectsShowcase() {
                       project.title
                     )}
                   </h3>
-                  <p className="mt-0.5 text-[13px] font-medium text-[#4A586B]">
+                  <p className="mt-0.5 text-base lg:text-lg font-medium text-[#4A586B]">
                     {project.subtitle}
                   </p>
 
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                  <p className="mt-3 text-[17px] lg:text-lg leading-relaxed text-slate-600">
                     {project.summary}
                   </p>
                 </div>
 
-                <div className="md:col-start-2 lg:col-start-auto min-w-0">
+                <div className="md:col-start-2 min-w-0">
                   {/* Minimal Tech Chips */}
                   <div className="flex flex-wrap gap-1.5">
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-md border border-slate-200/70 bg-slate-50/80 px-2.5 py-0.5 text-xs font-medium text-slate-600"
+                        className="rounded-md border border-slate-200/70 bg-slate-50/80 px-2.5 py-0.5 text-sm font-medium text-slate-600"
                       >
                         {tech}
                       </span>
@@ -234,7 +239,7 @@ export function ProjectsShowcase() {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A2342] transition-colors hover:text-[#9A7818]"
+                        className="inline-flex items-center gap-1.5 text-base font-semibold text-[#0A2342] transition-colors hover:text-[#9A7818]"
                       >
                         <span>{formatDisplayHost(project.liveUrl)}</span>
                         <ArrowUpRight className="h-3.5 w-3.5 text-[#9A7818]" />
@@ -244,7 +249,7 @@ export function ProjectsShowcase() {
                         href={project.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A2342] transition-colors hover:text-[#9A7818]"
+                        className="inline-flex items-center gap-1.5 text-base font-semibold text-[#0A2342] transition-colors hover:text-[#9A7818]"
                       >
                         <GitBranch className="h-3.5 w-3.5 text-slate-500" />
                         <span>View on GitHub</span>
@@ -253,7 +258,7 @@ export function ProjectsShowcase() {
                     ) : (
                       <Link
                         href={`/contact?service=${encodeURIComponent(project.title)}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A586B] transition-colors hover:text-[#0A2342]"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A586B] transition-colors hover:text-[#0A2342]"
                       >
                         <span>Request walkthrough</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -266,7 +271,7 @@ export function ProjectsShowcase() {
                           href={project.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#4A586B] transition-colors hover:text-[#0A2342]"
+                          className="inline-flex items-center gap-1 text-sm font-medium text-[#4A586B] transition-colors hover:text-[#0A2342]"
                         >
                           <GitBranch className="h-3 w-3" />
                           <span>Repo</span>
@@ -277,7 +282,7 @@ export function ProjectsShowcase() {
                           href={project.secondaryUrl.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#4A586B] transition-colors hover:text-[#0A2342]"
+                          className="inline-flex items-center gap-1 text-sm font-medium text-[#4A586B] transition-colors hover:text-[#0A2342]"
                         >
                           <span>{project.secondaryUrl.label}</span>
                           <ArrowUpRight className="h-3 w-3" />
@@ -286,7 +291,7 @@ export function ProjectsShowcase() {
                       <button
                         type="button"
                         onClick={() => setActiveDiagram(project)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#4A586B] transition-colors hover:text-[#0A2342] cursor-pointer"
+                        className="inline-flex items-center gap-1 text-sm font-medium text-[#4A586B] transition-colors hover:text-[#0A2342] cursor-pointer"
                       >
                         <Workflow className="h-3 w-3 text-[#9A7818]" />
                         <span>Diagram</span>
@@ -310,7 +315,7 @@ export function ProjectsShowcase() {
                     document.getElementById("projects")?.scrollIntoView();
                   setShowAll(!showAll);
                 }}
-                className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-[#0A2342] transition-colors hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-5 py-2.5 text-base font-semibold text-[#0A2342] transition-colors hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
               >
                 <span>
                   {showAll
@@ -347,7 +352,7 @@ export function ProjectsShowcase() {
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.18 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8"
+              className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8"
             >
               <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
