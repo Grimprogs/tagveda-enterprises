@@ -224,7 +224,33 @@ function display(c, i, t) {
   }
 }
 
-export function studio(el) {
+export function studio(el, sources, refresh) {
+  const captures = sources.map((src) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = refresh;
+    img.src = src;
+    return img;
+  });
+  let lastImage = null;
+  function renderScreen(ctx, i, t, photos) {
+    const image = photos && captures[i >> 2];
+    if (image && image.naturalWidth) {
+      if (image === lastImage) return false;
+      ctx.drawImage(image, 0, 0, 960, 540);
+      lastImage = image;
+      el.dataset.screen = image.getAttribute("src");
+    } else {
+      display(ctx, i, t);
+      lastImage = null;
+      el.dataset.screen = "animation";
+    }
+    return true;
+  }
+  function release() {
+    for (const img of captures) img.onload = null;
+  }
+
   const surface = document.createElement("canvas");
   surface.width = 960;
   surface.height = 540;
@@ -234,10 +260,10 @@ export function studio(el) {
     el.height = 540;
     const fallback = el.getContext("2d");
     return {
-      draw(i, t) {
-        display(fallback, i, t);
+      draw(i, t, photos) {
+        renderScreen(fallback, i, t, photos);
       },
-      dispose() {},
+      dispose: release,
     };
   }
   const renderer = new T.WebGLRenderer({
@@ -311,9 +337,8 @@ export function studio(el) {
   rim.position.set(5, 2, -2);
   scene.add(rim);
   return {
-    draw(i, t) {
-      display(c, i, t);
-      texture.needsUpdate = true;
+    draw(i, t, photos) {
+      if (renderScreen(c, i, t, photos)) texture.needsUpdate = true;
       const a = Math.PI * 2 * t;
       rig.rotation.y = 0.18 * Math.cos(i * 1.57 + t * 1.57);
       rig.position.y = 0.055 * Math.sin(a);
@@ -323,6 +348,7 @@ export function studio(el) {
       renderer.render(scene, camera);
     },
     dispose() {
+      release();
       scene.traverse((o) => {
         if (o.isMesh) {
           o.geometry.dispose();

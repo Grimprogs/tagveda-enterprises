@@ -1,4 +1,5 @@
 "use client";
+import { Particles } from "./Particles";
 import { ProjectPreview } from "./ProjectPreview";
 
 import { useState, useEffect, useRef } from "react";
@@ -162,8 +163,9 @@ export function ProjectsShowcase() {
     <section
       id="projects"
       data-guide="Pick a category to narrow the projects. Open a diagram to see how a system works."
-      className="bg-[#F8FAFC] py-18 sm:py-22 border-b border-slate-200/80"
+      className="relative isolate bg-[#F8FAFC] py-18 sm:py-22 border-b border-slate-200/80"
     >
+      <Particles light />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealBlock className="space-y-6">
           <div className="max-w-2xl space-y-2.5">

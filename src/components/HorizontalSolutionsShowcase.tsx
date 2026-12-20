@@ -17,12 +17,14 @@ import {
   Maximize,
   Minimize,
 } from "lucide-react";
+import { Particles } from "./Particles";
 import { Avatar } from "./SiteGuide";
 import { ENGINEERING_PROJECTS } from "@/lib/site-data";
 import script from "./tour.json";
 import s from "./Tour.module.css";
 
 const ids = ["dev-interview-bot", "ztasks", "zeexai", "hac-builder-backend"];
+const screens = ids.map((id) => "/projects/" + id + ".jpg");
 const names = [
   "Voice assistants",
   "Dashboards",
@@ -57,6 +59,14 @@ export function HorizontalSolutionsShowcase() {
     [time, seek] = useState(0),
     [full, expand] = useState(false),
     [error, fail] = useState(false);
+  const [photos, setPhotos] = useState(true);
+  const screenMode = useRef(true),
+    redraw = useRef(() => {});
+  function changeScreen() {
+    screenMode.current = !screenMode.current;
+    setPhotos(screenMode.current);
+    redraw.current();
+  }
   const userPaused = useRef(false);
   const ready = useCallback(() => {}, []);
   const i = stepAt(time),
@@ -121,7 +131,7 @@ export function HorizontalSolutionsShowcase() {
         letter.current =
           words[Math.floor(progress * words.length * 1.06)] || ".";
         if (!reduced.matches || j !== previous)
-          model.draw(j, reduced.matches ? 0.82 : progress);
+          model.draw(j, reduced.matches ? 0.82 : progress, screenMode.current);
         previous = j;
         last = now;
         el.dataset.loaded = "true";
@@ -131,12 +141,19 @@ export function HorizontalSolutionsShowcase() {
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);
     }
+    function refresh() {
+      last = -100;
+      previous = -1;
+      queue();
+    }
+    redraw.current = refresh;
+    reduced.addEventListener("change", refresh);
     const events = ["play", "pause", "seeked", "ended"];
     events.forEach((event) => media.addEventListener(event, queue));
     import("./tourModel")
       .then(({ studio }) => {
         if (!disposed) {
-          model = studio(el);
+          model = studio(el, screens, refresh);
           queue();
         }
       })
@@ -145,6 +162,8 @@ export function HorizontalSolutionsShowcase() {
       });
     return () => {
       disposed = true;
+      redraw.current = () => {};
+      reduced.removeEventListener("change", refresh);
       events.forEach((event) => media.removeEventListener(event, queue));
       cancelAnimationFrame(frame);
       model?.dispose();
@@ -186,6 +205,7 @@ export function HorizontalSolutionsShowcase() {
       aria-label="How we build"
       data-guide="Watch our four product demos with narration."
     >
+      <Particles />
       <audio
         ref={audio}
         muted={silent}
@@ -205,7 +225,16 @@ export function HorizontalSolutionsShowcase() {
           <h2>
             How we <em>build</em>
           </h2>
-          <span>3D PRODUCT TOUR　 /　 02:00</span>
+          <button
+            className={s.mode}
+            onClick={changeScreen}
+            role="switch"
+            aria-label="Animated demo"
+            aria-checked={!photos}
+          >
+            <i />
+            {photos ? "Show animation" : "Show screenshot"}
+          </button>
         </div>
         <div className={s.tabs}>
           {names.map((label, n) => {
@@ -247,6 +276,19 @@ export function HorizontalSolutionsShowcase() {
           </div>
           <div className={s.scene}>
             <canvas ref={canvas} aria-hidden="true" />
+            {photos && (
+              <a
+                className={s.zoom}
+                aria-label={"Open full screenshot of " + project.title}
+                title="Open full screenshot"
+                href={screens[chapter]}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => audio.current?.pause()}
+              >
+                <Maximize size={16} />
+              </a>
+            )}
             {visible && (
               <div className={s.host}>
                 <Avatar talking={playing} letter={letter} ready={ready} />

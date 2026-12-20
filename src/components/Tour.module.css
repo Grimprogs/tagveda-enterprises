@@ -4,6 +4,7 @@ section.tour:global(#solutions) {
   background:
     radial-gradient(ellipse at 70% 48%, #164984 0%, transparent 52%),
     linear-gradient(120deg, #051328, #0b2447);
+  isolation: isolate;
   overflow: clip;
   position: relative;
 }
@@ -51,7 +52,6 @@ section.tour:global(#solutions) {
   font-family: var(--font-playfair-display), Georgia, serif;
   color: #ffda81;
 }
-.header span,
 .copy small,
 .actions span {
   font:
@@ -290,7 +290,6 @@ section.tour:global(#solutions) {
   }
 }
 @media (max-width: 680px) {
-  .header span,
   .actions span,
   .actions .full {
     display: none;
@@ -357,5 +356,83 @@ section.tour:global(#solutions) {
   }
   .tracks span {
     transition: none;
+  }
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.mode i {
+  width: 42px;
+  background: #294568;
+  border: 1px solid #799abb;
+  padding: 3px;
+  border-radius: 30px;
+  transition: background 0.23s;
+}
+.mode i:before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  transition:
+    translate 0.25s,
+    scale 0.15s;
+}
+.mode[aria-checked="true"] i {
+  background: #ffd879;
+}
+.mode[aria-checked="true"] i:before {
+  translate: 18px;
+  background: #0c2244;
+}
+.mode:active i:before {
+  scale: 1.22 0.75;
+}
+.zoom {
+  position: absolute;
+  inset: 9% 26% 21% 6%;
+  cursor: zoom-in;
+  display: flex;
+  align-items: end;
+  justify-content: end;
+}
+.zoom svg {
+  box-sizing: content-box;
+  color: white;
+  background: #081d38d9;
+  border-radius: 8px;
+  padding: 7px;
+  transition: scale 0.2s;
+}
+.zoom:hover svg {
+  scale: 1.12;
+}
+@media (max-width: 680px) {
+  .header h2 {
+    font-size: clamp(24px, 7vw, 36px);
+  }
+  .mode {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .zoom svg {
+    padding: 4px;
+    width: 12px;
+    height: 12px;
+  }
+}
+@media (max-width: 355px) {
+  .header {
+    flex-wrap: wrap;
   }
 }
