@@ -37,6 +37,7 @@ export function ProjectPreview({
       width={1280}
       height={720}
       sizes="(max-width:760px) 92vw, (max-width:1350px) 45vw, 600px"
+      onLoad={(e) => (e.currentTarget.dataset.loaded = "true")}
       unoptimized
     />
   );
@@ -45,6 +46,7 @@ export function ProjectPreview({
       <button
         type="button"
         className={s.tile}
+        data-tilt=""
         aria-label={"View " + project.title + " preview"}
         onClick={() => {
           setOpened(true);

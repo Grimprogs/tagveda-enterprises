@@ -1,10 +1,10 @@
 "use client";
 import { ProjectPreview } from "./ProjectPreview";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArchitectureView } from "./ArchitectureView";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -12,6 +12,8 @@ import {
   Workflow,
   X,
   ChevronDown,
+  Heart,
+  Search,
 } from "lucide-react";
 import {
   ENGINEERING_PROJECTS,
@@ -30,7 +32,70 @@ function formatDisplayHost(url: string): string {
   }
 }
 
+function ClearSaved({ clear }: { clear: () => void }) {
+  const timer = useRef<number | undefined>(undefined);
+  const [confirm, setConfirm] = useState(false);
+  const [holding, hold] = useState(false);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function release() {
+    clearTimeout(timer.current);
+    hold(false);
+  }
+  return (
+    <button
+      className="clear-saved"
+      data-holding={holding}
+      onPointerDown={(e) => {
+        if (e.button !== 0 || confirm) return;
+        hold(true);
+        timer.current = window.setTimeout(clear, 900);
+      }}
+      onPointerLeave={release}
+      onPointerCancel={release}
+      onPointerUp={release}
+      onBlur={() => {
+        release();
+        setConfirm(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setConfirm(false);
+      }}
+      onClick={() => {
+        if (confirm) clear();
+        else setConfirm(true);
+      }}
+    >
+      {confirm ? "Confirm clear" : "Hold to clear"}
+    </button>
+  );
+}
 export function ProjectsShowcase() {
+  const reduced = useReducedMotion();
+  const [query, search] = useState("");
+  const [saved, save] = useState<string[]>([]);
+  const [onlySaved, filterSaved] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const ids = JSON.parse(localStorage.getItem("tagveda-saved") || "[]");
+        if (Array.isArray(ids))
+          save(
+            ENGINEERING_PROJECTS.map((x) => x.id).filter((id) =>
+              ids.includes(id),
+            ),
+          );
+      } catch {}
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+  function update(ids: string[]) {
+    save(ids);
+    if (!ids.length) filterSaved(false);
+    try {
+      localStorage.setItem("tagveda-saved", JSON.stringify(ids));
+    } catch {}
+  }
+
   const [selectedCategory, setSelectedCategory] =
     useState<ProjectCategory>("All");
   const [showAll, setShowAll] = useState(false);
@@ -79,8 +144,17 @@ export function ProjectsShowcase() {
             (project) => project.category === selectedCategory,
           );
 
-  const visibleProjects =
-    selectedCategory === "All" && !showAll
+  const filtering = Boolean(query.trim() || onlySaved);
+  const visibleProjects = filtering
+    ? matchingProjects.filter(
+        (p) =>
+          (!onlySaved || saved.includes(p.id)) &&
+          [p.title, p.subtitle, p.summary, ...p.stack]
+            .join(" ")
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+      )
+    : selectedCategory === "All" && !showAll
       ? matchingProjects.filter((p) => p.liveUrl)
       : matchingProjects;
 
@@ -108,6 +182,45 @@ export function ProjectsShowcase() {
           data-guide="Browse all twelve linked websites here. Choose a category or open a diagram to explore the technology behind each project."
         >
           <h2 className="display">Project directory</h2>
+          <div className="directory-controls">
+            <label className="project-search">
+              <Search size={19} />
+              <input
+                type="search"
+                aria-label="Search projects"
+                placeholder="Search projects"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+            <button
+              className="only-saved"
+              role="switch"
+              aria-checked={onlySaved}
+              onClick={() => filterSaved(!onlySaved)}
+            >
+              <i />
+              Saved ({saved.length})
+            </button>
+            {saved.length > 0 && <ClearSaved clear={() => update([])} />}
+          </div>
+          {filtering && (
+            <p role="status">
+              {visibleProjects.length
+                ? visibleProjects.length + " matching projects"
+                : "No matches. Clear your search or save a project using its heart."}{" "}
+              <button
+                className="underline"
+                onClick={() => {
+                  search("");
+                  filterSaved(false);
+                  setSelectedCategory("All");
+                }}
+              >
+                Reset filters
+              </button>
+            </p>
+          )}
           <label className="block sm:hidden text-sm font-bold">
             Filter projects
             <select
@@ -148,12 +261,24 @@ export function ProjectsShowcase() {
                     setSelectedCategory(category);
                     setShowAll(false);
                   }}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                  className={`relative isolate inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
                     active
-                      ? "border-[#0A2342] bg-[#0A2342] text-white"
+                      ? "border-transparent text-white"
                       : "border-slate-200 bg-white text-[#4A586B] hover:border-slate-300 hover:text-[#0A2342]"
                   }`}
                 >
+                  {active && (
+                    <motion.i
+                      aria-hidden="true"
+                      layoutId={reduced ? undefined : "project-pill"}
+                      className="absolute -inset-px rounded-full bg-[#0A2342] -z-10"
+                      transition={{
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 34,
+                      }}
+                    />
+                  )}
                   <span>{category}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.2 text-xs ${
@@ -178,8 +303,8 @@ export function ProjectsShowcase() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{
-                  duration: 0.22,
-                  delay: Math.min(idx, 8) * 0.025,
+                  duration: reduced ? 0 : 0.22,
+                  delay: reduced ? 0 : Math.min(idx, 8) * 0.025,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 className="grid gap-5 py-8 items-center md:grid-cols-[42%_minmax(0,1fr)] lg:grid-cols-[46%_minmax(0,1fr)] lg:gap-x-12 lg:py-12"
@@ -191,6 +316,20 @@ export function ProjectsShowcase() {
                   />
                 </div>
                 <div>
+                  <button
+                    className="liquid-heart"
+                    aria-label={"Save " + project.title}
+                    aria-pressed={saved.includes(project.id)}
+                    onClick={() =>
+                      update(
+                        saved.includes(project.id)
+                          ? saved.filter((id) => id !== project.id)
+                          : [...saved, project.id],
+                      )
+                    }
+                  >
+                    <Heart size={22} />
+                  </button>
                   <span className="text-base font-semibold text-[#805f12]">
                     {project.category}
                   </span>
@@ -305,7 +444,8 @@ export function ProjectsShowcase() {
         </motion.div>
 
         {/* Show All / Collapse Toggle on "All" */}
-        {selectedCategory === "All" &&
+        {!filtering &&
+          selectedCategory === "All" &&
           matchingProjects.some((p) => !p.liveUrl) && (
             <div className="mt-8 flex justify-center">
               <button

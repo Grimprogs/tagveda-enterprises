@@ -1020,3 +1020,199 @@ summary {
   position: sticky;
   top: 0;
 }
+body:has(#solutions[data-visible="true"]) [aria-label="Tagveda guide"] {
+  display: none;
+}
+
+/* Touch and pointer feedback */
+:is(.pill, main a:has(svg), main button[type="submit"], [data-tilt]) {
+  transition:
+    translate 0.18s ease-out,
+    rotate 0.23s ease-out,
+    background-color 0.2s,
+    color 0.2s,
+    scale 0.18s;
+}
+:where(button, a.pill):not(:disabled):active {
+  scale: 0.95 0.9;
+}
+@media (max-width: 850px) {
+  .topbar nav[data-open="true"] {
+    transform-origin: 95% 0;
+    animation: menuOpen 0.24s cubic-bezier(0.22, 0.75, 0.32, 1.1);
+  }
+}
+@keyframes menuOpen {
+  from {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+}
+button[type="submit"][aria-busy="true"],
+.clear-saved {
+  position: relative;
+  overflow: hidden;
+}
+button[type="submit"][aria-busy="true"]:after,
+.clear-saved[data-holding="true"]:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: #114886;
+  transform-origin: left;
+  animation: holdFill 0.9s linear forwards;
+}
+button[type="submit"][aria-busy="true"]:after {
+  animation: holdFill 1.25s ease-in-out alternate infinite;
+}
+@keyframes holdFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.directory-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.directory-controls > * {
+  display: inline-flex;
+  align-items: center;
+  background: white;
+  border: 1px solid #bacce0;
+  border-radius: 28px;
+  min-height: 48px;
+  padding: 0 16px;
+  gap: 9px;
+  font-weight: 600;
+  color: #0a2342;
+}
+.directory-controls button,
+.liquid-heart {
+  cursor: pointer;
+}
+.project-search {
+  width: min(215px, 100%);
+  transition: width 0.35s ease;
+}
+.project-search:focus-within,
+.project-search:has(input:not(:placeholder-shown)) {
+  width: min(430px, 100%);
+  outline: 2px solid #34599c;
+}
+.project-search input {
+  width: 100%;
+  outline: none;
+  min-width: 0;
+}
+.only-saved i {
+  display: block;
+  border-radius: 25px;
+  background: #ccd7e4;
+  padding: 3px;
+  width: 40px;
+  transition: background 0.2s;
+}
+.only-saved i:before {
+  content: "";
+  background: white;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #06234530;
+  transition:
+    translate 0.25s,
+    scale 0.18s;
+}
+.only-saved[aria-checked="true"] i {
+  background: #154683;
+}
+.only-saved[aria-checked="true"] i:before {
+  translate: 16px;
+}
+.only-saved:active i:before {
+  scale: 1.3 0.78;
+}
+.clear-saved {
+  user-select: none;
+  touch-action: manipulation;
+}
+.liquid-heart {
+  float: right;
+  border: 1px solid #cad9e5;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  background: white;
+  color: #314565;
+}
+.liquid-heart[aria-pressed="true"] {
+  background: #ffe6eb;
+  color: #c32650;
+  border-color: #ffa7ba;
+}
+.liquid-heart[aria-pressed="true"] svg {
+  fill: currentColor;
+  animation: heartPop 0.48s ease-out;
+}
+@keyframes heartPop {
+  0% {
+    scale: 0.65 1.1;
+  }
+  45% {
+    scale: 1.4 0.84;
+  }
+  70% {
+    scale: 0.94 1.14;
+  }
+  100% {
+    scale: 1;
+  }
+}
+[data-tilt] {
+  background: linear-gradient(115deg, #c2d9ec 30%, #e8f5ff 50%, #c2d9ec 70%);
+  background-size: 250% 100%;
+  animation: skeleton 1.25s infinite;
+}
+[data-tilt]:has(img[data-loaded]) {
+  animation: none;
+}
+[data-tilt] img[data-loaded] {
+  animation: imageFade 0.32s ease-out;
+}
+@keyframes skeleton {
+  to {
+    background-position: 150% 0;
+  }
+}
+@keyframes imageFade {
+  from {
+    opacity: 0.05;
+  }
+}
+@media (max-width: 560px) {
+  .directory-controls {
+    gap: 8px;
+  }
+  .directory-controls > * {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .project-search input {
+    font-size: 16px;
+  }
+  .project-search {
+    width: 100%;
+  }
+  .project-search:focus-within {
+    width: 100%;
+  }
+}

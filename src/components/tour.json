@@ -1,0 +1,66 @@
+[
+  [
+    "Practise an interview",
+    "With DevInterview, you can practise a coding interview out loud. Pick a topic and start a conversation."
+  ],
+  [
+    "Speak your answer",
+    "The microphone sends your voice to the interviewer as you speak. You can explain your approach while writing code."
+  ],
+  [
+    "Connect voice and code",
+    "We put a live voice model and a code editor in the same workspace, so you can talk through each line."
+  ],
+  [
+    "Keep talking",
+    "If the main voice service drops, a backup model takes over. You can keep practising without starting a new interview."
+  ],
+  [
+    "Give work an owner",
+    "In ZTasks, a manager assigns a task and sets a deadline. The team member sees it on their phone."
+  ],
+  [
+    "Track each change",
+    "We connect the mobile app and the web dashboard to the same task record. Move a task forward, and both views update."
+  ],
+  [
+    "Ask for approval",
+    "When the work is ready, the app notifies the manager. They can review the task and approve it or send it back."
+  ],
+  [
+    "See what’s left",
+    "We use account roles to decide who sees each report. Managers can spot overdue work while team members focus on their own tasks."
+  ],
+  [
+    "Connect a camera",
+    "Zeex AI helps safety teams review factory footage. We connect existing cameras to a computer at the site."
+  ],
+  [
+    "Check for safety gear",
+    "A vision model checks each frame for people and protective equipment. Here, a worker enters without a helmet."
+  ],
+  [
+    "Flag the moment",
+    "We turn a possible safety issue into an alert with a time and camera location, so the team can find the right footage."
+  ],
+  [
+    "Review the evidence",
+    "A supervisor opens the alert and checks the frame. A person makes the final call on what to do next."
+  ],
+  [
+    "Create an event ID",
+    "Builder ID turns an attendee’s photo into an event badge. Choose an event frame and upload a portrait."
+  ],
+  [
+    "Keep the line moving",
+    "We put each upload in a queue. While one photo is processing, the registration desk can accept the next one."
+  ],
+  [
+    "Fit the portrait",
+    "An image processor turns the photo upright, locates the face and fits the portrait inside the selected frame."
+  ],
+  [
+    "Deliver the badge",
+    "We save the finished badge and a smaller preview. Staff can check the result before sharing the ID with the attendee."
+  ]
+]

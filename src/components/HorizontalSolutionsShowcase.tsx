@@ -1,238 +1,342 @@
 "use client";
-
-import { useState } from "react";
-import Link from "next/link";
-import { ArchitectureView } from "./ArchitectureView";
-import { ENGINEERING_PROJECTS } from "@/lib/site-data";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
+  Play,
+  Pause,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+  SkipForward,
+  SkipBack,
   ArrowUpRight,
   Mic,
-  LayoutDashboard,
   ScanEye,
   Globe,
-  CheckCircle2,
+  LayoutDashboard,
+  Maximize,
+  Minimize,
 } from "lucide-react";
-import { RevealBlock } from "@/components/MotionPrimitives";
+import { Avatar } from "./SiteGuide";
+import { ENGINEERING_PROJECTS } from "@/lib/site-data";
+import script from "./tour.json";
+import s from "./Tour.module.css";
 
-const projectIds = {
-  "ai-voice": "dev-interview-bot",
-  dashboards: "ztasks",
-  "vision-edge": "zeexai",
-  "web-cloud": "hac-builder-backend",
-};
-type SolutionId = "ai-voice" | "dashboards" | "vision-edge" | "web-cloud";
-
-interface SolutionTab {
-  id: SolutionId;
-  code: string;
-  title: string;
-  headline: string;
-  description: string;
-  highlights: string[];
-  liveLabel: string;
-  liveHref: string;
-  icon: typeof Mic;
-}
-
-const SOLUTION_TABS: SolutionTab[] = [
-  {
-    id: "ai-voice",
-    code: "01",
-    title: "Voice assistants",
-    headline: "Practise interviews out loud",
-    description:
-      "Speak to a virtual interviewer and practise answering technical questions. The same voice technology can help customers ask questions about your services.",
-    highlights: [
-      "Answer spoken questions while writing code.",
-      "Use a webcam to animate the interviewer.",
-      "Switch to a backup model if the live voice service drops.",
-    ],
-    liveLabel: "Launch DevInterview.AI",
-    liveHref: "https://devinterviewbot.vercel.app",
-    icon: Mic,
-  },
-  {
-    id: "dashboards",
-    code: "02",
-    title: "Dashboards",
-    headline: "One view of the work in progress",
-    description:
-      "Assign tasks, track changes and review reports. Each person sees the information their role requires.",
-    highlights: [
-      "Assign work from the web or an Android device.",
-      "Notify managers when a task needs approval.",
-      "Review team performance with role-based access.",
-    ],
-    liveLabel: "Open ZTasks Live",
-    liveHref: "https://project-lilt.vercel.app",
-    icon: LayoutDashboard,
-  },
-  {
-    id: "vision-edge",
-    code: "03",
-    title: "Computer vision",
-    headline: "Turn camera feeds into alerts",
-    description:
-      "Detect missing protective equipment or activity in restricted areas and flag events for a person to review.",
-    highlights: [
-      "Connect existing industrial cameras.",
-      "Check for missing safety gear near the camera.",
-      "Search recorded events and review alerts in one dashboard.",
-    ],
-    liveLabel: "Explore ZeexAI",
-    liveHref: "https://zeexai.com",
-    icon: ScanEye,
-  },
-  {
-    id: "web-cloud",
-    code: "04",
-    title: "Web platforms",
-    headline: "Create event IDs from photos",
-    description:
-      "Builder ID turns uploaded photos into framed IDs. Staff can process registrations while large images are resized in the background.",
-    highlights: [
-      "Upload a photo and choose an ID frame.",
-      "Crop around faces and correct image orientation.",
-      "Queue uploads and generate thumbnails in the background.",
-    ],
-    liveLabel: "Visit Builder ID Live",
-    liveHref: "https://goa-beige.vercel.app",
-    icon: Globe,
-  },
+const ids = ["dev-interview-bot", "ztasks", "zeexai", "hac-builder-backend"];
+const names = [
+  "Voice assistants",
+  "Dashboards",
+  "Computer vision",
+  "Web platforms",
 ];
+const icons = [Mic, LayoutDashboard, ScanEye, Globe];
+const times = [
+  0, 6.87, 13.825, 20.695, 28.611, 35.908, 43.674, 50.544, 59.867, 67.633,
+  75.079, 82.93, 90.206, 97.503, 104.949, 112.736, 120.31,
+];
+const total = times[16];
+function stamp(t: number) {
+  return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+}
+function stepAt(t: number) {
+  return Math.min(
+    15,
+    times.findLastIndex((v) => v <= t),
+  );
+}
 export function HorizontalSolutionsShowcase() {
-  const [activeId, setActiveId] = useState<SolutionId>("ai-voice");
-  const current =
-    SOLUTION_TABS.find((t) => t.id === activeId) ?? SOLUTION_TABS[0];
-
+  const reduced = useReducedMotion();
+  const root = useRef<HTMLElement>(null),
+    canvas = useRef<HTMLCanvasElement>(null),
+    audio = useRef<HTMLAudioElement>(null),
+    letter = useRef("");
+  const [visible, show] = useState(false),
+    [started, init] = useState(false),
+    [playing, play] = useState(false),
+    [silent, mute] = useState(true),
+    [time, seek] = useState(0),
+    [full, expand] = useState(false),
+    [error, fail] = useState(false);
+  const userPaused = useRef(false);
+  const ready = useCallback(() => {}, []);
+  const i = stepAt(time),
+    chapter = Math.floor(i / 4),
+    project = ENGINEERING_PROJECTS.find((p) => p.id === ids[chapter])!;
+  useEffect(() => {
+    const section = root.current!,
+      media = audio.current!,
+      motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let inside = false;
+    function check() {
+      const rect = section.getBoundingClientRect();
+      const next =
+        !document.hidden &&
+        rect.top < innerHeight * 0.48 &&
+        rect.bottom > innerHeight * 0.55;
+      if (next === inside) return;
+      inside = next;
+      show(inside);
+      if (inside) {
+        init(true);
+        window.speechSynthesis?.cancel();
+        if (!userPaused.current && !motion.matches && !media.ended)
+          media.play().catch(() => {});
+      } else media.pause();
+    }
+    const resize = () => {
+      expand(document.fullscreenElement === section);
+      check();
+    };
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    document.addEventListener("visibilitychange", check);
+    document.addEventListener("fullscreenchange", resize);
+    check();
+    return () => {
+      media.pause();
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      document.removeEventListener("visibilitychange", check);
+      document.removeEventListener("fullscreenchange", resize);
+    };
+  }, []);
+  useEffect(() => {
+    if (!started) return;
+    const el = canvas.current!,
+      media = audio.current!,
+      reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let model: ReturnType<typeof import("./tourModel").studio> | undefined,
+      frame = 0,
+      last = -100,
+      disposed = false,
+      previous = -1;
+    function paint(now: number) {
+      frame = 0;
+      if (!model || disposed) return;
+      if (now - last >= 42 || media.paused) {
+        const t = media.currentTime,
+          j = stepAt(t),
+          progress = (t - times[j]) / (times[j + 1] - times[j]);
+        const words = script[j][1];
+        letter.current =
+          words[Math.floor(progress * words.length * 1.06)] || ".";
+        if (!reduced.matches || j !== previous)
+          model.draw(j, reduced.matches ? 0.82 : progress);
+        previous = j;
+        last = now;
+        el.dataset.loaded = "true";
+      }
+      if (!media.paused && !media.ended) queue();
+    }
+    function queue() {
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+    const events = ["play", "pause", "seeked", "ended"];
+    events.forEach((event) => media.addEventListener(event, queue));
+    import("./tourModel")
+      .then(({ studio }) => {
+        if (!disposed) {
+          model = studio(el);
+          queue();
+        }
+      })
+      .catch(() => {
+        el.hidden = true;
+      });
+    return () => {
+      disposed = true;
+      events.forEach((event) => media.removeEventListener(event, queue));
+      cancelAnimationFrame(frame);
+      model?.dispose();
+    };
+  }, [started]);
+  function start() {
+    const m = audio.current!;
+    userPaused.current = false;
+    if (m.ended) m.currentTime = 0;
+    m.play().catch((e) => {
+      if (e.name !== "AbortError") fail(true);
+    });
+  }
+  function jump(t: number) {
+    const m = audio.current!;
+    m.currentTime = t;
+    seek(t);
+    if (
+      !userPaused.current &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      start();
+  }
+  function sound() {
+    const m = audio.current!;
+    m.muted = !silent;
+    mute(!silent);
+    if (silent) {
+      if (m.paused || m.currentTime > times[i] + 0.8) m.currentTime = times[i];
+      start();
+    }
+  }
   return (
     <section
       id="solutions"
-      data-guide={current.description}
-      className="scroll-mt-20 bg-white py-14 sm:py-18 border-b border-slate-200/80"
+      ref={root}
+      className={s.tour}
+      data-visible={visible}
+      aria-label="How we build"
+      data-guide="Watch our four product demos with narration."
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <RevealBlock>
-          <p className="eyebrow">Featured solutions</p>
-          <h2 className="display">Explore how our software works</h2>
-        </RevealBlock>
-
-        {/* Horizontal 4-Card Solution Strip */}
-        <div
-          className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-          role="group"
-          aria-label="TAGVEDA solution categories"
-        >
-          {SOLUTION_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const active = tab.id === activeId;
+      <audio
+        ref={audio}
+        muted={silent}
+        preload="none"
+        src="/tour/guide.mp3"
+        onPlay={() => play(true)}
+        onPause={() => play(false)}
+        onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
+        onError={() => fail(true)}
+        onEnded={() => {
+          play(false);
+          userPaused.current = true;
+        }}
+      />
+      <div className={s.inner}>
+        <div className={s.header}>
+          <h2>
+            How we <em>build</em>
+          </h2>
+          <span>3D PRODUCT TOUR　 /　 02:00</span>
+        </div>
+        <div className={s.tabs}>
+          {names.map((label, n) => {
+            const Icon = icons[n];
             return (
               <button
-                key={tab.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setActiveId(tab.id)}
-                className={`group flex items-start gap-3 rounded-lg border p-4 text-left transition-all cursor-pointer ${
-                  active
-                    ? "border-[#0A2342] bg-[#0A2342] text-white shadow-sm"
-                    : "border-slate-200/90 bg-slate-50/50 text-[#0A2342] hover:border-slate-300 hover:bg-white"
-                }`}
+                key={label}
+                aria-pressed={chapter === n}
+                onClick={() => jump(times[n * 4])}
               >
-                <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${
-                    active
-                      ? "border-[#D3AF3E]/40 bg-[#071930] text-[#D3AF3E]"
-                      : "border-slate-200 bg-white text-[#0A2342]"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <span
-                    className={`font-mono text-[10px] font-semibold tracking-wider ${
-                      active ? "text-[#D3AF3E]" : "text-[#9A7818]"
-                    }`}
-                  >
-                    SOLUTION {tab.code}
-                  </span>
-                  <p className="mt-0.5 text-sm font-semibold">{tab.title}</p>
-                </div>
+                {chapter === n && (
+                  <motion.i
+                    layoutId={reduced ? undefined : "solution-pill"}
+                    transition={{ type: "spring", stiffness: 360, damping: 36 }}
+                  />
+                )}
+                <Icon size={19} />
+                <span>{label}</span>
               </button>
             );
           })}
         </div>
-
-        {/* Wide Horizontal Interactive Product & Visual Stage */}
-        <div className="product-panel mt-5 overflow-hidden rounded-xl border border-slate-200/90 bg-[#0A2342] text-white shadow-sm">
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Left Solution Brief + Branded Visual Card */}
-            <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-5 border-b lg:border-b-0 lg:border-r border-white/10">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
-                  className="space-y-4"
-                >
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D3AF3E]/40 bg-[#071930] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#D3AF3E]">
-                    Solution {current.code} · {current.title}
-                  </span>
-                  <h3 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                    {current.headline}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-slate-300">
-                    {current.description}
-                  </p>
-
-                  <ul className="space-y-2 pt-1">
-                    {current.highlights.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2 text-xs text-slate-200 sm:text-sm"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#D3AF3E]" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-              </AnimatePresence>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href={current.liveHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#D3AF3E] px-4 py-2.5 text-xs font-semibold text-[#0A2342] transition-colors hover:bg-[#C29D2E]"
-                >
-                  <span>{current.liveLabel}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:border-[#D3AF3E] hover:text-[#D3AF3E]"
-                >
-                  <span>Discuss a similar project</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+        <div className={s.stage}>
+          <div className={s.copy}>
+            <small>
+              0{chapter + 1}　/　
+              {["DevInterview.AI", "ZTasks", "ZeexAI", "Builder ID"][chapter]}
+            </small>
+            <div key={i} className={s.caption}>
+              <h3>{script[i][0]}</h3>
+              <p>{script[i][1]}</p>
             </div>
-
-            <div className="min-w-0 p-6 lg:col-span-7 self-center">
-              <ArchitectureView
-                key={current.id}
-                project={
-                  ENGINEERING_PROJECTS.find(
-                    (p) => p.id === projectIds[current.id],
-                  )!
-                }
-              />
+            <div className={s.links}>
+              <a href={project.liveUrl} target="_blank" rel="noreferrer">
+                Open project <ArrowUpRight size={17} />
+              </a>
+              <a href="/contact">Discuss a project</a>
             </div>
           </div>
+          <div className={s.scene}>
+            <canvas ref={canvas} aria-hidden="true" />
+            {visible && (
+              <div className={s.host}>
+                <Avatar talking={playing} letter={letter} ready={ready} />
+              </div>
+            )}
+          </div>
+        </div>
+        <div className={s.deck}>
+          <div className={s.tracks}>
+            {script.map(([name], j) => (
+              <button
+                key={name}
+                aria-label={"Go to " + name}
+                aria-current={j === i ? "step" : undefined}
+                title={name}
+                onClick={() => jump(times[j])}
+              >
+                <span
+                  style={{
+                    transform:
+                      "scaleX(" +
+                      Math.min(
+                        1,
+                        Math.max(
+                          0,
+                          (time - times[j]) / (times[j + 1] - times[j]),
+                        ),
+                      ) +
+                      ")",
+                  }}
+                />
+              </button>
+            ))}
+          </div>
+          <div className={s.actions}>
+            <button
+              className={s.play}
+              aria-label={playing ? "Pause tour" : "Play tour"}
+              onClick={() => {
+                if (playing) {
+                  userPaused.current = true;
+                  audio.current?.pause();
+                } else start();
+              }}
+            >
+              {playing ? <Pause /> : <Play />}
+            </button>
+            <button
+              aria-label="Previous step"
+              onClick={() => jump(times[Math.max(0, i - 1)])}
+            >
+              <SkipBack />
+            </button>
+            <button
+              aria-label="Next step"
+              disabled={i === 15}
+              onClick={() => jump(times[i + 1])}
+            >
+              <SkipForward />
+            </button>
+            <button
+              aria-label="Replay tour"
+              onClick={() => {
+                audio.current!.currentTime = 0;
+                start();
+              }}
+            >
+              <RotateCcw />
+            </button>
+            <span>
+              {stamp(time)} / {stamp(total)}
+            </span>
+            <button className={s.voice} aria-pressed={!silent} onClick={sound}>
+              {silent ? <VolumeX /> : <Volume2 />}
+              {silent ? "Play with voice" : "Voice on"}
+            </button>
+            <button
+              className={s.full}
+              aria-label={full ? "Exit fullscreen" : "Fullscreen"}
+              onClick={() => {
+                if (full) document.exitFullscreen();
+                else root.current?.requestFullscreen?.();
+              }}
+            >
+              {full ? <Minimize /> : <Maximize />}
+            </button>
+          </div>
+          {error && (
+            <p>Audio unavailable. Use the step buttons to read each caption.</p>
+          )}
         </div>
       </div>
     </section>

@@ -76,6 +76,6 @@
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .tile:hover {
-    transform: perspective(700px) rotateY(5deg) translateY(-3px);
+    transform: perspective(700px) translateY(-3px);
   }
 }

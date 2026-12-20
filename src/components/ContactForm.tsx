@@ -506,7 +506,7 @@ export function ContactForm({ initialService }: { initialService?: string }) {
         </p>
 
         <button
-          type="submit"
+          type="submit" aria-busy={status.kind==="submitting"}
           disabled={status.kind === "submitting"}
           className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#D3AF3E] px-6 py-3 text-sm font-semibold text-[#0A2342] shadow-xs transition-colors hover:bg-[#C29D2E] disabled:opacity-60 cursor-pointer"
         >

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { UserRound, Volume2, Square, Minus, X } from "lucide-react";
 import s from "./SiteGuide.module.css";
 
-function Avatar({
+export function Avatar({
   talking,
   letter,
   ready,
