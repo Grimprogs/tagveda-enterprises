@@ -1,3 +1,4 @@
+import { ConnectedWork } from "@/components/ConnectedWork";
 import {BuildExamples} from "@/components/BuildExamples";
 import { ProductStory } from "@/components/ProductStory";
 import { HorizontalSolutionsShowcase } from "@/components/HorizontalSolutionsShowcase";
@@ -11,6 +12,7 @@ export default function HomePage() {
       <ProductStory />
 
       <HorizontalSolutionsShowcase />
+      <ConnectedWork />
       <ProjectsShowcase />
       <ProcessSection />
       <BuildExamples />

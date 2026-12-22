@@ -38,13 +38,13 @@ export type ServiceOverviewItem = {
 export const SERVICES_OVERVIEW: ServiceOverviewItem[] = [
   {
     id: "it-services",
-    title: "IT Services",
+    title: "Hardware & IT Services",
     summary:
-      "We help you choose hosting, connect databases and keep your business tools running.",
+      "We connect physical devices to your applications. Scan a label, capture an image or take a reading and see the result on your dashboard.",
     highlights: [
-      "Technology consulting",
-      "IT infrastructure & digital solutions",
-      "Technical implementation & support",
+      "Device selection and compatibility checks",
+      "Camera, barcode and sensor integration",
+      "Networking, cloud hosting and support",
     ],
     href: "/services#it-services",
     iconName: "server",
@@ -142,8 +142,8 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     liveUrl: "https://project-lilt.vercel.app",
     githubUrl: "https://github.com/Grimprogs/project-lilt",
     secondaryUrl: {
-      label: "Admin Portal",
-      href: "https://project-lilt.vercel.app/login/admin",
+      label: "Test login",
+      href: "/ztasks-demo.html",
     },
     previewImage: "/projects/ztasks.jpg",
     reelImages: ["/projects/ztasks.jpg", "/projects/ztasks-admin.jpg"],
@@ -602,6 +602,7 @@ export const VALUE_PILLARS = [
 ] as const;
 
 export const CAPABILITY_MATRIX = [
+  {category:"Hardware & connectivity",tag:"DEVICES",items:["QR and barcode scanners","Camera feeds","Sensor data","Local gateways","Offline queues and sync"]},
   {
     category: "Frontend & Mobile",
     tag: "CLIENT LAYER",
@@ -683,10 +684,19 @@ export const SERVICE_SECTIONS = [
   {
     id: "it-services",
     code: "CAPABILITY 01",
-    title: "IT Services",
-    lead: "Dependable technology consulting and infrastructure execution built for clarity, security, and long-term operational stability.",
+    title: "Hardware & IT Services",
+    lead: "Connect equipment, business software and cloud infrastructure.",
     items: [
       {
+        title: "Hardware selection and integration",
+        description: "Start with the device model, connection type and operating environment. We check sample readings, test compatibility and connect one device to a working screen before a wider rollout."
+      },{
+        title:"Cameras, scanners and sensors",
+        description:"Send barcode scans to an inventory system, turn camera feeds into counts or display sensor readings on a phone. We define how to handle missing signals and repeated events."
+      },{
+        title:"Local processing and cloud sync",
+        description:"Choose what runs on site and what goes to the cloud. For locations with unreliable connectivity, we can queue events locally and sync them when the connection returns."
+      },{
         title: "Technology Consulting",
         description:
           "Architecture evaluations, stack selection, technical feasibility assessments, and practical roadmaps aligned with your operational goals and budget.",

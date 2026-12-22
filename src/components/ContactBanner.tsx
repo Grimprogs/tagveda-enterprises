@@ -5,7 +5,7 @@ export function ContactBanner() {
     <section className="invite" data-guide="Have a project in mind? Tell us who it’s for and what you’d like to improve.">
       <div className="shell">
         <h2>
-          What would you like <em>to build?</em>
+          Your idea. Our engineering. <em>Let’s team up.</em>
         </h2>
         <Link className="pill" href="/contact">
           Start a project <ArrowUpRight size={19} />

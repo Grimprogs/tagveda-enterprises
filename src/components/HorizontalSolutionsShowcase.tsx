@@ -18,7 +18,7 @@ import {
   Minimize,
 } from "lucide-react";
 import { Laptop, sites } from "./Laptop";
-import { DashboardDemo } from "./DashboardDemo";
+
 import { Particles } from "./Particles";
 import { Avatar } from "./SiteGuide";
 
@@ -413,12 +413,16 @@ export function HorizontalSolutionsShowcase() {
             </div>
             <div className={s.links}>
               {chapter === 0 && picked === null && (
-                <DashboardDemo
-                  pause={() => {
-                    userPaused.current = true;
-                    audio.current?.pause();
-                  }}
-                />
+                <a
+                  className={s.try}
+                  href="/ztasks-demo.html"
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={pause}
+                >
+                  <LayoutDashboard size={17} />
+                  Test login <ArrowUpRight size={16} />
+                </a>
               )}
               {project && (
                 <a

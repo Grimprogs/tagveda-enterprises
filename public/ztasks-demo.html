@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>ZTasks · Test dashboard</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at top right, #e2e1ff, transparent 52%),
+          #f6f7fc;
+        color: #172342;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        min-height: 100vh;
+      }
+      header,
+      main {
+        width: min(1120px, 92%);
+        margin: auto;
+      }
+      header,
+      .row,
+      nav,
+      .bar,
+      .task {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 20px 0;
+        border-bottom: 1px solid #d6dbef;
+      }
+      header b {
+        font-size: 23px;
+        margin-right: auto;
+      }
+      header b:before {
+        content: "✓";
+        padding: 3px 8px;
+        background: #5646eb;
+        color: white;
+        border-radius: 10px;
+        margin-right: 8px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 44px);
+        line-height: 1.1;
+        letter-spacing: -0.05em;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      p,
+      small {
+        color: #55617c;
+      }
+      small {
+        font-size: 13px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        font-weight: 600;
+        background: white;
+        border: 1px solid #d3d7ee;
+        padding: 9px 14px;
+        border-radius: 11px;
+        color: #342ca1;
+        font-size: 14px;
+        min-height: 42px;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #5446e7;
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+      .primary,
+      button[aria-pressed="true"] {
+        background: #5343df;
+        color: white;
+        border-color: #5343df;
+      }
+      .tag {
+        color: #4e39cc;
+        background: #edeaff;
+        border-radius: 16px;
+        font-size: 12px;
+        font-weight: 750;
+        padding: 5px 12px;
+      }
+      .box {
+        background: white;
+        border: 1px solid #e1e4f4;
+        border-radius: 20px;
+        padding: clamp(16px, 2.5vw, 28px);
+        box-shadow: 0 8px 26px #2b306209;
+      }
+      #login {
+        max-width: 540px;
+        margin: clamp(24px, 10vh, 130px) auto;
+        display: grid;
+        gap: 19px;
+        padding: clamp(22px, 4vw, 44px);
+      }
+      #login button {
+        font-size: 16px;
+        padding: 13px;
+      }
+      #login .row {
+        background: #f6f7ff;
+        padding: 14px;
+        border-radius: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      #board {
+        padding: 24px 0 44px;
+      }
+      .metrics,
+      .grid {
+        display: grid;
+        gap: 14px;
+        margin: 18px 0;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .metrics b {
+        display: block;
+        font-size: 30px;
+      }
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .track {
+        display: flex;
+        border-radius: 12px;
+        height: 18px;
+        overflow: hidden;
+        margin: 18px 0;
+      }
+      .track i,
+      .dot {
+        background: var(--tone);
+      }
+      .dot {
+        display: inline-block;
+        border-radius: 50%;
+        height: 9px;
+        width: 9px;
+        margin-right: 6px;
+      }
+      .bar {
+        margin: 10px 0 0;
+        font-size: 14px;
+      }
+      .bar span {
+        width: 62px;
+      }
+      .bar progress {
+        flex: 1;
+        width: 50%;
+        accent-color: #5942e8;
+      }
+      nav {
+        gap: 5px;
+        margin: 18px 0;
+      }
+      nav button {
+        font-size: 13px;
+        padding: 6px 11px;
+      }
+      .task {
+        padding: 14px 0;
+        border-top: 1px solid #e6e8f3;
+      }
+      .task div {
+        flex: 1;
+        min-width: 150px;
+      }
+      .task small {
+        display: block;
+      }
+      .task span {
+        font-size: 13px;
+        color: #394768;
+      }
+      .task button {
+        min-width: 100px;
+      }
+      #notice {
+        min-height: 23px;
+        font-size: 14px;
+        color: #5343df;
+      }
+      input {
+        width: min(100%, 230px);
+        font-weight: 400;
+        color: #172342;
+      }
+      @media (max-width: 680px) {
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .task span {
+          width: 100%;
+          order: 3;
+        }
+        .task {
+          gap: 5px;
+        }
+        .task button {
+          padding: 7px;
+        }
+        header {
+          padding: 11px 0;
+        }
+        header b {
+          font-size: 19px;
+        }
+        .metrics .box {
+          padding: 12px;
+        }
+        #login {
+          gap: 14px;
+          margin: 14px auto;
+        }
+        #login button {
+          padding: 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>ZTasks</b><span class="tag">Sample workspace</span
+      ><button id="exit" hidden>Sign out</button>
+    </header>
+    <main>
+      <section id="login" class="box">
+        <small>TEST LOGIN</small>
+        <h1>Try the team dashboard</h1>
+        <p>
+          Follow a task from assignment to approval. Choose a sample role to
+          start. No password required.
+        </p>
+        <div class="row">
+          <strong>Product team</strong><small>4 people · 10 tasks</small>
+        </div>
+        <button class="primary" id="manager">Test login as manager →</button>
+        <button id="employee">Test login as team member</button>
+        <small
+          >All names and tasks are fictional. Changes stay in this tab and reset
+          when you sign out or refresh.</small
+        >
+      </section>
+      <section id="board" hidden>
+        <div class="row">
+          <div>
+            <small id="role"></small>
+            <h1 id="heading"></h1>
+          </div>
+          <div class="row">
+            <button id="swap">Switch role</button
+            ><button id="reset">Reset</button>
+          </div>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <div class="grid">
+          <div class="box">
+            <h2>Status breakdown</h2>
+            <div class="track" id="track"></div>
+            <div id="legend" class="row"></div>
+          </div>
+          <div class="box">
+            <h2>Completed tasks</h2>
+            <div id="people"></div>
+          </div>
+        </div>
+        <div class="box">
+          <div class="row">
+            <h2>Task queue</h2>
+            <input
+              id="search"
+              aria-label="Search tasks"
+              type="search"
+              placeholder="Find a task or person"
+            />
+          </div>
+          <nav id="filters" aria-label="Task status"></nav>
+          <p id="notice" role="status"></p>
+          <div id="tasks"></div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const people = ["Asha", "Dev", "Ira", "Noor"],
+        stages = ["Assigned", "In review", "Approved"],
+        colors = ["#ec9a27", "#6c56ef", "#0b997b"];
+      const seed = [
+        ["Fix mobile checkout", 0, 1],
+        ["Connect inventory feed", 1, 0],
+        ["Test order notifications", 3, 1],
+        ["Publish product photos", 2, 2],
+        ["Check delivery addresses", 0, 0],
+        ["Review offline orders", 3, 0],
+        ["Update tracking page", 1, 2],
+        ["Prepare help centre", 2, 1],
+        ["Verify refunds", 0, 2],
+        ["Test scanner pairing", 3, 2],
+      ];
+      let tasks, manager, filter;
+      function render() {
+        const visible = tasks.filter((t) => manager || t.owner === 0);
+        const counts = stages.map(
+          (_, i) => visible.filter((t) => t.status === i).length,
+        );
+        el("role").textContent = manager
+          ? "MANAGER · PRODUCT TEAM"
+          : "TEAM MEMBER · ASHA";
+        el("heading").textContent = manager ? "Team overview" : "My tasks";
+        el("metrics").innerHTML = [
+          ["Total tasks", visible.length],
+          ...stages.map((name, i) => [name, counts[i]]),
+        ]
+          .map(
+            ([name, n]) =>
+              '<div class="box"><small>' +
+              name +
+              "</small><b>" +
+              n +
+              "</b></div>",
+          )
+          .join("");
+        el("track").innerHTML = counts
+          .map(
+            (n, i) => '<i style="flex:' + n + ";--tone:" + colors[i] + '"></i>',
+          )
+          .join("");
+        el("legend").innerHTML = stages
+          .map(
+            (name, i) =>
+              '<small><i class="dot" style="--tone:' +
+              colors[i] +
+              '"></i>' +
+              name +
+              " · " +
+              counts[i] +
+              "</small>",
+          )
+          .join("");
+        el("people").innerHTML = people
+          .slice(0, manager ? 4 : 1)
+          .map((name, i) => {
+            const own = visible.filter((t) => t.owner === i),
+              done = own.filter((t) => t.status === 2).length;
+            return (
+              '<div class="bar"><span>' +
+              name +
+              '</span><progress aria-label="' +
+              name +
+              '" value="' +
+              done +
+              '" max="' +
+              own.length +
+              '"></progress>' +
+              done +
+              "/" +
+              own.length +
+              "</div>"
+            );
+          })
+          .join("");
+        el("filters").innerHTML = ["All", ...stages]
+          .map(
+            (name, i) =>
+              '<button aria-pressed="' +
+              (filter === i - 1) +
+              '" data-filter="' +
+              (i - 1) +
+              '">' +
+              name +
+              "</button>",
+          )
+          .join("");
+        const matches = visible.filter(
+          (t) =>
+            (filter === -1 || filter === t.status) &&
+            (t.name + " " + people[t.owner])
+              .toLowerCase()
+              .includes(el("search").value.trim().toLowerCase()),
+        );
+        el("tasks").innerHTML =
+          matches
+            .map(
+              (t) =>
+                '<div class="task"><div><strong>' +
+                t.name +
+                "</strong><small>" +
+                people[t.owner] +
+                '</small></div><span><i class="dot" style="--tone:' +
+                colors[t.status] +
+                '"></i>' +
+                stages[t.status] +
+                "</span>" +
+                (t.status === 0 || (manager && t.status === 1)
+                  ? '<button class="primary" data-id="' +
+                    t.id +
+                    '">' +
+                    (t.status === 0 ? "Submit" : "Approve") +
+                    "</button>"
+                  : "") +
+                "</div>",
+            )
+            .join("") ||
+          "<p>No matching tasks. Try another status or search.</p>";
+      }
+      function openBoard(asManager, reset = true) {
+        if (reset)
+          tasks = seed.map(([name, owner, status], id) => ({
+            id,
+            name,
+            owner,
+            status,
+          }));
+        manager = asManager;
+        filter = -1;
+        el("search").value = "";
+        el("login").hidden = true;
+        el("board").hidden = el("exit").hidden = false;
+        el("notice").textContent = manager
+          ? "Approve a task in review to update the charts."
+          : "Submit a task, then switch to manager to approve it.";
+        render();
+        window.scrollTo(0, 0);
+      }
+      el("manager").onclick = () => openBoard(true);
+      el("employee").onclick = () => openBoard(false);
+      el("swap").onclick = () => openBoard(!manager, false);
+      el("reset").onclick = () => openBoard(manager);
+      el("exit").onclick = () => location.reload();
+      el("search").oninput = render;
+      el("filters").onclick = (e) => {
+        if (e.target.dataset.filter !== undefined) {
+          filter = Number(e.target.dataset.filter);
+          render();
+        }
+      };
+      el("tasks").onclick = (e) => {
+        const t = tasks[Number(e.target.dataset.id)];
+        if (
+          !t ||
+          t.status === 2 ||
+          (!manager && (t.owner !== 0 || t.status !== 0))
+        )
+          return;
+        t.status++;
+        el("notice").textContent = t.name + " · " + stages[t.status];
+        render();
+      };
+    </script>
+  </body>
+</html>

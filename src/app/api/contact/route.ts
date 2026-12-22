@@ -13,6 +13,7 @@ interface ContactPayload {
 }
 
 const ALLOWED_SERVICES = new Set([
+  "Hardware & IT Services",
   "IT Services",
   "Web & App Development",
   "AI Solutions",

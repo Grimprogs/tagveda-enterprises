@@ -7,7 +7,7 @@ import s from "./ProductStory.module.css";
 
 const examples: Record<string, string> = {
   "it-services":
-    "Connect the tools your team already uses. Bring orders, inventory and reports into one dashboard, with access tailored to each role.",
+    "A warehouse operator scans a parcel. The packing screen checks the order, stock levels update and dispatch sees what’s ready to leave. We connect the devices, network and software behind each step.",
   "web-app-development":
     "Give customers a website to book services and a mobile app to track requests. Your staff can manage both from one place.",
   "ai-solutions":
@@ -27,18 +27,14 @@ export function ProductStory() {
         <div className={s.copy}>
           <div
             className={s.intro}
-            data-guide="Hey! Welcome to Tagveda! You can mute me anytime. We build websites, mobile apps and AI tools. Scroll down to try our projects right inside the laptop."
+            data-guide="Hey! Welcome to Tagveda! You can mute me anytime. We connect hardware with software, from barcode scanners to mobile apps and AI dashboards. Scroll down to try our projects right inside the laptop."
           >
-            <p className={s.kicker}>Software studio · Navi Mumbai</p>
+            <p className={s.kicker}>Your technology partner · Navi Mumbai</p>
             <h1>
-              Websites, apps
-              <br />
-              and <em>practical AI.</em>
+              Hardware.<br/>Software.<br/><em>One partner.</em>
             </h1>
             <p className={s.lead}>
-              Tagveda builds customer portals, mobile apps and AI tools that
-              help your team handle orders, answer questions and automate
-              routine work.
+              Tagveda connects cameras, scanners and sensors to custom software. We build the websites, apps and AI dashboards your team uses to act on that data.
             </p>
             <div className={s.actions}>
               <Link href="/contact">

@@ -15,8 +15,16 @@ export const metadata: Metadata = {
 
 const principles = [
   [
-    "Start with the people doing the work",
-    "We map the steps your customers and staff take today. That shows us what to simplify first.",
+    "Walk through one real task",
+    "Tell us what happens between an order arriving and a parcel leaving. We trace who scans, checks and signs off, then agree on what should change.",
+  ],
+  [
+    "Prove the hardware fits",
+    "Before recommending a rollout, we test one device with the intended software and check connection quality, power requirements and recovery after a restart.",
+  ],
+  [
+    "Design for the operator",
+    "A warehouse worker may need a large confirmation on a handheld screen. A supervisor may need an exception list. We design each view around the decision it supports.",
   ],
   [
     "Plan for change",
@@ -36,12 +44,12 @@ export default function AboutPage() {
     <>
       <PageIntro
         label="About Tagveda"
-        title="A software team in"
+        title="Your engineering team in"
         accent="Navi Mumbai."
       >
-        Tagveda builds websites, mobile apps and AI tools for
-        businesses. Our work ranges from managing team tasks to analysing live
-        camera feeds.
+        Tagveda brings hardware integration, software development and applied AI
+        together. We work with the people using the equipment and the people
+        reading the reports, so both can help shape the product.
       </PageIntro>
       <Leadership />
       <section
@@ -50,7 +58,7 @@ export default function AboutPage() {
       >
         <div className="shell band">
           <p className="eyebrow">Working together</p>
-          <h2 className="display">How we make decisions</h2>
+          <h2 className="display">How we work as your partner</h2>
           <div className="principles">
             {principles.map(([title, description], i) => (
               <article key={title}>

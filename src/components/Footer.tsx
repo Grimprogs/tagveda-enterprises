@@ -14,7 +14,7 @@ export function Footer() {
             <Link href="/" className="foot-brand">
               Tagveda
             </Link>
-            <p>{COMPANY.location.full}</p>
+            <p>Tag us in. Let’s build together.</p><p>{COMPANY.location.full}</p>
             <a href={"mailto:" + COMPANY.email}>
               {COMPANY.email} <ArrowUpRight size={15} />
             </a>
@@ -27,7 +27,7 @@ export function Footer() {
                 {link.label}
               </Link>
             ))}
-            <Link href="/#projects">Projects</Link>
+            <Link href="/#projects">Projects</Link><Link href="/#hardware">Device simulations</Link><a href="/ztasks-demo.html">ZTasks test login ↗</a>
           </div>
           <div>
             <h2>Services</h2>

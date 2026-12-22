@@ -15,8 +15,19 @@ export const sites = [
   ["rang-e-alfaz", "Rang-E-Alfaz"],
   ["stock-analyzer", "Stock analyzer"],
   ["notification-generator", "Notifications"],
+  ["ztasks", "ZTasks test login"],
 ].map(([id, name]) => {
   const item = ENGINEERING_PROJECTS.find((p) => p.id === id)!;
+  if (name === "ZTasks test login")
+    return {
+      ...item,
+      id: "ztasks-demo",
+      name,
+      liveUrl: "/ztasks-demo.html",
+      embed: "/ztasks-demo.html",
+      summary:
+        "Try the dashboard with fictional data. Submit a task as a team member, then switch to manager to approve it.",
+    };
   return {
     ...item,
     name,
@@ -71,7 +82,11 @@ export function Laptop({ site }: { site: (typeof sites)[number] }) {
           data-editor={site.id === "dev-interview-bot"}
           title={site.name + " live website"}
           src={site.embed}
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+          sandbox={
+            site.id === "ztasks-demo"
+              ? "allow-scripts"
+              : "allow-scripts allow-same-origin allow-forms allow-popups"
+          }
           referrerPolicy="no-referrer"
           onLoad={() => load(true)}
           style={{ opacity: ready ? 1 : 0 }}

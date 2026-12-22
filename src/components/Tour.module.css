@@ -495,8 +495,7 @@ section.tour:global(#solutions) {
   }
 }
 
-.tabs,
-.filters {
+.tabs {
   background: linear-gradient(#021329, #103053);
   box-shadow:
     inset 0 4px 12px #0008,
@@ -504,7 +503,6 @@ section.tour:global(#solutions) {
   border-radius: 38px;
 }
 .tabs button i,
-.filters button i,
 .actions .voice:not([aria-pressed="true"]),
 .try {
   border-radius: 30px;
@@ -533,8 +531,9 @@ section.tour:global(#solutions) {
 .nodes button:active span {
   transform: translateY(2px);
 }
-.try,
-.demo button {
+.links a.try {
+  color: #071b37;
+  border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -546,91 +545,6 @@ section.tour:global(#solutions) {
 }
 .try {
   font-size: 15px;
-}
-.demo {
-  width: min(690px, 94vw);
-  max-height: 90dvh;
-  margin: auto;
-  border: 1px solid #ffffff64;
-  border-radius: 26px;
-  color: white;
-  background: #0a2444;
-  text-align: left;
-}
-.demo > div {
-  padding: clamp(16px, 3vw, 32px);
-}
-.demo::backdrop {
-  background: #000c1eca;
-  backdrop-filter: blur(7px);
-}
-.demo header,
-.demo footer,
-.rows > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.demo header button,
-.demo footer button {
-  border-radius: 28px;
-  background: #183b63;
-}
-.demo small {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-}
-.demo h3 {
-  font-size: clamp(24px, 4vw, 36px);
-  letter-spacing: -0.04em;
-}
-.demo p,
-.demo footer {
-  font-size: 14px;
-  font-weight: 500;
-  color: #c7dbf3;
-}
-.demo p {
-  margin-top: 5px;
-}
-.filters {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 22px 0 12px;
-  padding: 5px;
-}
-.filters button {
-  position: relative;
-  font-size: 14px;
-  padding: 4px;
-}
-.filters button i {
-  position: absolute;
-  inset: 0;
-}
-.filters span {
-  position: relative;
-}
-.filters button[aria-pressed="true"] {
-  color: #091c31;
-}
-.rows {
-  min-height: 178px;
-}
-.rows > div {
-  border-bottom: 1px solid #c4d4ee30;
-  padding: 16px 0;
-  font-size: 16px;
-}
-.rows button {
-  background: #d2e9ff;
-  color: #0b2140;
-  border-radius: 25px;
-  font-size: 14px;
-}
-.demo footer {
-  margin-top: 20px;
 }
 @media (max-width: 680px) {
   .tabs {
@@ -650,12 +564,6 @@ section.tour:global(#solutions) {
   }
   .links {
     gap: 12px;
-  }
-  .filters button {
-    font-size: 12px;
-  }
-  .rows > div {
-    font-size: 14px;
   }
 }
 @media (max-width: 680px) {

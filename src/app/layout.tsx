@@ -38,11 +38,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default:
-      "Tagveda | IT Services, Web Development & AI Solutions",
+      "Tagveda | Hardware Integration, Software & AI",
     template: "%s | Tagveda",
   },
   description:
-    "Tagveda provides IT services in Navi Mumbai, custom web application development, software development services, and practical AI solutions for modern businesses.",
+    "Tagveda connects cameras, scanners and sensors to custom software, websites, mobile apps and AI dashboards in Navi Mumbai.",
   keywords: [
     "Tagveda",
     "IT services in Navi Mumbai",
@@ -70,9 +70,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     siteName: COMPANY.name,
-    title: "Tagveda | IT Services, Web Development & AI Solutions",
+    title: "Tagveda | Hardware Integration, Software & AI",
     description:
-      "Tagveda helps businesses transform ideas into digital products through IT services, custom web & app development, and intelligent AI solutions.",
+      "Hardware, software and AI from one engineering partner in Navi Mumbai.",
     images: [
       {
         url: "/logo.png",
@@ -84,9 +84,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Tagveda | IT Services, Web Development & AI Solutions",
+    title: "Tagveda | Hardware Integration, Software & AI",
     description:
-      "IT services in Navi Mumbai, custom web application development, software development, and intelligent AI solutions.",
+      "Tagveda builds connected hardware and software systems, mobile apps and AI tools.",
     images: ["/logo.png"],
   },
   robots: {
@@ -104,7 +104,7 @@ const structuredData = {
   logo: `${SITE_URL}/logo.png`,
   image: `${SITE_URL}/logo.png`,
   description:
-    "IT & ITES organization delivering IT services, custom web and mobile application development, backend systems, and intelligent AI solutions.",
+    "Hardware integration, custom web and mobile applications, backend systems and AI solutions.",
   founder: [
     {
       "@type": "Person",

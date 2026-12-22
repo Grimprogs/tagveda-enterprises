@@ -39,7 +39,7 @@ const cases = [
     "A manager needs to see which assignments are waiting for approval without checking a group chat.",
     "Give each person a task list and show managers the items that need a decision.",
     "Use database permissions to limit access by role and trigger a notification when a task is ready.",
-    "https://project-lilt.vercel.app",
+    "/ztasks-demo.html",
   ],
   [
     "DevInterview.AI",

@@ -5,6 +5,7 @@ import { Send, AlertTriangle, CheckCircle2, Mail, Loader2 } from "lucide-react";
 import { COMPANY } from "@/lib/site-data";
 
 const SERVICE_OPTIONS = [
+  "Hardware & IT Services",
   "IT Services",
   "Web & App Development",
   "AI Solutions",
