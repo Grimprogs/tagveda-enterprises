@@ -1,3 +1,4 @@
+import {BuildExamples} from "@/components/BuildExamples";
 import { ProductStory } from "@/components/ProductStory";
 import { HorizontalSolutionsShowcase } from "@/components/HorizontalSolutionsShowcase";
 import { ProjectsShowcase } from "@/components/ProjectsShowcase";
@@ -12,6 +13,7 @@ export default function HomePage() {
       <HorizontalSolutionsShowcase />
       <ProjectsShowcase />
       <ProcessSection />
+      <BuildExamples />
       <ContactBanner />
     </>
   );

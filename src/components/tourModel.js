@@ -329,7 +329,7 @@ function packages(ctx, t) {
     488,
   );
 }
-export function studio(el, sources, refresh) {
+export function studio(el, sources, refresh, display) {
   let targetX = 0,
     targetY = 0,
     last = 0;
@@ -373,6 +373,17 @@ export function studio(el, sources, refresh) {
     for (const img of captures) img.onload = null;
   }
 
+  let width = 0,
+    height = 0,
+    screenWidth = 0;
+  function measure() {
+    width = el.clientWidth;
+    height = el.parentElement.clientHeight;
+    screenWidth = width < 480 ? 480 : 1024;
+    display.style.width = screenWidth + "px";
+    display.style.height = (screenWidth * 9) / 16 + "px";
+  }
+  measure();
   const surface = document.createElement("canvas");
   surface.width = 960;
   surface.height = 540;
@@ -383,7 +394,15 @@ export function studio(el, sources, refresh) {
     const fallback = el.getContext("2d");
     return {
       aim,
+      measure,
       draw(i, t) {
+        display.style.visibility = i % 5 === 0 && i < 15 ? "visible" : "hidden";
+        display.style.transform =
+          "translateY(" +
+          (height * 0.49 - (width * 9) / 32) +
+          "px) scale(" +
+          width / screenWidth +
+          ")";
         if (i % 5 === 0) renderScreen(fallback, i, t);
         else {
           fallback.clearRect(0, 0, 960, 540);
@@ -473,6 +492,57 @@ export function studio(el, sources, refresh) {
   const rim = new T.DirectionalLight(0xffd794, 3);
   rim.position.set(5, 2, -2);
   scene.add(rim);
+  // Map CSS pixels through the actual screen mesh and camera, including the hinge.
+  const projection = new T.Matrix4(),
+    local = new T.Matrix4();
+  function alignDisplay() {
+    local.set(
+      6.9 / screenWidth,
+      0,
+      0,
+      -3.45,
+      0,
+      -3.88 / ((screenWidth * 9) / 16),
+      0,
+      1.94,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+    );
+    projection
+      .set(
+        width / 2,
+        0,
+        0,
+        width / 2,
+        0,
+        -width / 3,
+        0,
+        height * 0.49,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+      )
+      .multiply(camera.projectionMatrix)
+      .multiply(camera.matrixWorldInverse)
+      .multiply(screen.matrixWorld)
+      .multiply(local);
+    const m = projection.elements;
+    // Flatten depth into the page while retaining perspective division.
+    m[2] = m[6] = m[14] = 0;
+    projection.multiplyScalar(1 / m[15]);
+    display.style.transform = "matrix3d(" + m.join(",") + ")";
+  }
   const graph = architecture(scene, part, metal, dark, gold);
   function smooth(x) {
     const u = Math.min(1, Math.max(0, x));
@@ -480,6 +550,7 @@ export function studio(el, sources, refresh) {
   }
   return {
     aim,
+    measure,
     draw(i, t, still) {
       if (still) aim(0, 0);
       const now = performance.now(),
@@ -511,7 +582,11 @@ export function studio(el, sources, refresh) {
         rig.scale.setScalar(0.94 + 0.045 * Math.sin(t * Math.PI) - 0.14 * drop);
         if (close > 0) el.dataset.phase = "closing";
         renderer.render(scene, camera);
+        display.style.visibility =
+          ch !== 3 && close < 0.12 ? "visible" : "hidden";
+        if (ch !== 3 && close < 0.12) alignDisplay();
       } else {
+        display.style.visibility = "hidden";
         el.dataset.phase = "architecture";
         el.dataset.screen = "stage-" + step;
         graph.root.scale.setScalar(

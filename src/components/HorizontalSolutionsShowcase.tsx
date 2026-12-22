@@ -17,13 +17,13 @@ import {
   Maximize,
   Minimize,
 } from "lucide-react";
-import { Laptop } from "./Laptop";
+import { Laptop, sites } from "./Laptop";
 import { DashboardDemo } from "./DashboardDemo";
 import { Particles } from "./Particles";
 import { Avatar } from "./SiteGuide";
-import { ENGINEERING_PROJECTS } from "@/lib/site-data";
+
 import script from "./tour.json";
-import { rememberVoice, voiceEnabled } from "./voice";
+import { rememberVoice, voiceEnabled, useVoice } from "./voice";
 import s from "./Tour.module.css";
 
 import times from "./tourTimes.json";
@@ -62,18 +62,27 @@ export function HorizontalSolutionsShowcase() {
   const [visible, show] = useState(false),
     [started, init] = useState(false),
     [playing, play] = useState(false),
-    [silent, mute] = useState(true),
+    [blocked, block] = useState(false),
     [time, seek] = useState(0),
     [full, expand] = useState(false),
     [error, fail] = useState(false);
-  const browse = useRef<HTMLButtonElement>(null);
+  const silent = !useVoice();
+  const display = useRef<HTMLDivElement>(null);
+  const [picked, pick] = useState<number | null>(null);
+  const exploring = useRef(false);
+  const holding = useRef(false);
   const userPaused = useRef(false);
   const ready = useCallback(() => {}, []);
   const i = stepAt(time),
     chapter = Math.floor(i / size),
     step = i % size,
     photos = step === 0,
-    project = ENGINEERING_PROJECTS.find((p) => p.id === ids[chapter]);
+    project = chapter !== 3 ? sites[picked ?? chapter] : undefined;
+  function pause() {
+    holding.current = false;
+    userPaused.current = true;
+    audio.current?.pause();
+  }
   useEffect(() => {
     const section = root.current!,
       media = audio.current!,
@@ -92,17 +101,33 @@ export function HorizontalSolutionsShowcase() {
         init(true);
         window.speechSynthesis?.cancel();
         media.muted = !voiceEnabled();
-        mute(media.muted);
+
         if (!userPaused.current && !motion.matches && !media.ended)
           media.play().catch((err) => {
             if (!inside || err.name !== "NotAllowedError" || userPaused.current)
               return;
-            media.muted = true;
-            mute(true);
-            media.play().catch(() => {});
+            block(true);
           });
       } else media.pause();
     }
+    function unlock(event: Event) {
+      if (
+        !inside ||
+        media.ended ||
+        userPaused.current ||
+        motion.matches ||
+        !media.paused ||
+        !voiceEnabled()
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest("button,select,a")
+      )
+        return;
+      media.play().catch(() => block(true));
+    }
+    window.addEventListener("click", unlock);
     const resize = () => {
       expand(document.fullscreenElement === section);
       check();
@@ -114,6 +139,7 @@ export function HorizontalSolutionsShowcase() {
     check();
     return () => {
       media.pause();
+      window.removeEventListener("click", unlock);
       window.removeEventListener("scroll", check);
       window.removeEventListener("resize", check);
       document.removeEventListener("visibilitychange", check);
@@ -134,6 +160,17 @@ export function HorizontalSolutionsShowcase() {
     function paint(now: number) {
       frame = 0;
       if (!model || disposed) return;
+      const current = stepAt(media.currentTime);
+      const interactive =
+        current % size === 0 && current < 15 && exploring.current;
+      if (
+        interactive &&
+        !media.paused &&
+        times[current + 1] - media.currentTime < 0.15
+      ) {
+        holding.current = true;
+        media.pause();
+      }
       if (now - last >= (innerWidth < 700 ? 30 : 15) || media.paused) {
         const t = media.currentTime,
           j = stepAt(t),
@@ -144,7 +181,9 @@ export function HorizontalSolutionsShowcase() {
         if (!reduced.matches || j !== previous)
           model.draw(
             j,
-            reduced.matches ? 0.5 : Math.min(1, progress),
+            reduced.matches || interactive || holding.current
+              ? 0.5
+              : Math.min(1, progress),
             reduced.matches,
           );
         previous = j;
@@ -165,7 +204,8 @@ export function HorizontalSolutionsShowcase() {
     reduced.addEventListener("change", refresh);
     const scene = el.parentElement!;
     function point(e: PointerEvent) {
-      if (reduced.matches) return;
+      if (reduced.matches || display.current?.contains(e.target as Node))
+        return;
       const r = scene.getBoundingClientRect();
       settleUntil = performance.now() + 380;
       model?.aim(
@@ -179,6 +219,15 @@ export function HorizontalSolutionsShowcase() {
       model?.aim(0, 0);
       queue();
     }
+    let resizeFrame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        model?.measure();
+        refresh();
+      });
+    });
+    observer.observe(el);
     scene.addEventListener("pointermove", point, { passive: true });
     scene.addEventListener("pointerleave", center);
     scene.addEventListener("pointercancel", center);
@@ -187,7 +236,7 @@ export function HorizontalSolutionsShowcase() {
     import("./tourModel")
       .then(({ studio }) => {
         if (!disposed) {
-          model = studio(el, screens, refresh);
+          model = studio(el, screens, refresh, display.current!);
           queue();
         }
       })
@@ -195,6 +244,8 @@ export function HorizontalSolutionsShowcase() {
         el.hidden = true;
       });
     return () => {
+      observer.disconnect();
+      cancelAnimationFrame(resizeFrame);
       disposed = true;
       scene.removeEventListener("pointermove", point);
       scene.removeEventListener("pointerleave", center);
@@ -207,6 +258,9 @@ export function HorizontalSolutionsShowcase() {
     };
   }, [started]);
   function start() {
+    exploring.current = false;
+    holding.current = false;
+    pick(null);
     const m = audio.current!;
     userPaused.current = false;
     if (m.ended) m.currentTime = 0;
@@ -215,6 +269,9 @@ export function HorizontalSolutionsShowcase() {
     });
   }
   function jump(t: number) {
+    exploring.current = false;
+    holding.current = false;
+    pick(null);
     const m = audio.current!;
     m.currentTime = t;
     seek(t);
@@ -226,9 +283,13 @@ export function HorizontalSolutionsShowcase() {
   }
   function sound() {
     const m = audio.current!;
+    if (blocked) {
+      start();
+      return;
+    }
     rememberVoice(silent);
     m.muted = !silent;
-    mute(!silent);
+
     if (silent) {
       if (m.paused || m.currentTime > times[i] + 0.8) m.currentTime = times[i];
       start();
@@ -249,7 +310,10 @@ export function HorizontalSolutionsShowcase() {
         muted={silent}
         preload="none"
         src="/tour/guide.mp3?v=5"
-        onPlay={() => play(true)}
+        onPlay={() => {
+          play(true);
+          block(false);
+        }}
         onPause={() => play(false)}
         onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
         onError={() => fail(true)}
@@ -265,13 +329,21 @@ export function HorizontalSolutionsShowcase() {
           </h2>
           <button
             className={s.mode}
-            onClick={() => jump(times[chapter * size + (photos ? 1 : 0)])}
+            onClick={() =>
+              picked !== null
+                ? pick(null)
+                : jump(times[chapter * size + (photos ? 1 : 0)])
+            }
           >
-            {photos
-              ? "See architecture"
-              : project
-                ? "View screenshot"
-                : "Show demo"}{" "}
+            {picked !== null
+              ? "Back to tour"
+              : photos
+                ? "See architecture"
+                : project
+                  ? project.embed
+                    ? "Try live site"
+                    : "View preview"
+                  : "Show demo"}{" "}
             <ArrowUpRight size={16} />
           </button>
         </div>
@@ -300,27 +372,47 @@ export function HorizontalSolutionsShowcase() {
           <div className={s.copy}>
             <small>
               0{chapter + 1}　/　
-              {
-                ["ZTasks", "DevInterview.AI", "UPRISE", "Illustrative demo"][
-                  chapter
-                ]
-              }{" "}
-              · {photos ? "Overview" : step + "/4"}
+              {project?.name ?? "Illustrative demo"} ·{" "}
+              {photos
+                ? project
+                  ? project.embed
+                    ? "Live site"
+                    : "Preview"
+                  : "Simulation"
+                : step + "/4"}
             </small>
-            <div key={i} className={s.caption}>
-              <h3>{script[i][0]}</h3>
-              <p>{script[i][1]}</p>
+            <div key={picked ?? "step-" + i} className={s.caption}>
+              <h3>{picked !== null ? project?.name : script[i][0]}</h3>
+              <p>{picked !== null ? project?.summary : script[i][1]}</p>
+              {photos && project && (
+                <div className={s.switcher}>
+                  <select
+                    aria-label="Website on laptop"
+                    value={picked ?? chapter}
+                    onChange={(e) => {
+                      pause();
+                      const n = Number(e.target.value);
+                      if (n < 3) jump(times[n * size]);
+                      else pick(n);
+                    }}
+                  >
+                    {sites.map((item, n) => (
+                      <option key={item.id} value={n}>
+                        {item.name}
+                        {item.embed ? "" : " · Preview"}
+                      </option>
+                    ))}
+                  </select>
+                  <span>
+                    {project.embed
+                      ? "Scroll and click inside the laptop"
+                      : "Static preview"}
+                  </span>
+                </div>
+              )}
             </div>
             <div className={s.links}>
-              <Laptop
-                trigger={browse}
-                chapter={chapter}
-                pause={() => {
-                  userPaused.current = true;
-                  audio.current?.pause();
-                }}
-              />
-              {chapter === 0 && (
+              {chapter === 0 && picked === null && (
                 <DashboardDemo
                   pause={() => {
                     userPaused.current = true;
@@ -343,16 +435,25 @@ export function HorizontalSolutionsShowcase() {
           </div>
           <div className={s.scene}>
             <canvas ref={canvas} aria-hidden="true" />
-            {photos && project && (
-              <button
-                className={s.zoom}
-                aria-label={"Explore screenshots starting with " + project.title}
-                title="Scroll through project screenshots"
-                onClick={() => browse.current?.click()}
-              >
-                <Maximize size={16} />
-              </button>
-            )}
+            <div
+              className={s.display}
+              ref={display}
+              onPointerEnter={() => {
+                exploring.current = true;
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
+                exploring.current = false;
+                if (holding.current && visible && !userPaused.current) start();
+              }}
+              onFocus={() => {
+                exploring.current = true;
+              }}
+            >
+              {photos && project && visible && (
+                <Laptop key={project.id} site={project} />
+              )}
+            </div>
             {!photos && (
               <div className={s.nodes} aria-label="Architecture steps">
                 {labels[chapter].map((name, n) => (
@@ -442,7 +543,7 @@ export function HorizontalSolutionsShowcase() {
             </span>
             <button className={s.voice} aria-pressed={!silent} onClick={sound}>
               {silent ? <VolumeX /> : <Volume2 />}
-              {silent ? "Play with voice" : "Mute"}
+              {silent || blocked ? "Play with voice" : "Mute"}
             </button>
             <button
               className={s.full}

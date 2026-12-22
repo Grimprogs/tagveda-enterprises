@@ -26,7 +26,7 @@ export function ProcessSection() {
   return (
     <section
       className="shell band"
-      data-guide="We plan the scope with you, share working features and help you launch."
+      data-guide="First, we map out how your team works. Then we agree on the screens, build a version you can test, and help your team launch. Open any task app example to see what happens at that stage."
     >
       <p className="eyebrow">Our process</p>
       <h2 className="display">From first call to launch</h2>

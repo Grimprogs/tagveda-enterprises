@@ -2,7 +2,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { UserRound, Volume2, Square, Minus, X } from "lucide-react";
-import { rememberVoice, voiceEnabled } from "./voice";
+import { rememberVoice, voiceEnabled, useVoice } from "./voice";
 import s from "./SiteGuide.module.css";
 
 export function Avatar({
@@ -245,7 +245,7 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
           setTyping(true);
           setMessage(next);
         },
-        message ? 200 : 1550,
+        message ? 200 : 1150,
       );
     }
     function queue() {
@@ -275,9 +275,12 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
     },
     [],
   );
-  const welcome = message.startsWith("Hey! Welcome to Tagveda");
-  const greeted = useRef(false);
+  const enabled = useVoice();
+  const lastRead = useRef("");
+  const [blocked, block] = useState(false);
   const narrate = useCallback((text: string) => {
+    lastRead.current = text;
+    block(false);
     const engine = window.speechSynthesis;
     const utterance = new SpeechSynthesisUtterance(text);
     const voices = engine.getVoices().filter((v) => v.lang.startsWith("en"));
@@ -294,7 +297,13 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
       letter.current = text[event.charIndex] || "";
     };
     speech.current = utterance;
-    utterance.onend = utterance.onerror = () => {
+    utterance.onerror = (event) => {
+      if (speech.current !== utterance) return;
+      speech.current = null;
+      setSpeaking(false);
+      if (event.error === "not-allowed") block(true);
+    };
+    utterance.onend = () => {
       if (speech.current === utterance) {
         speech.current = null;
         setSpeaking(false);
@@ -303,41 +312,75 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
     setSpeaking(true);
     engine.speak(utterance);
   }, []);
+  const canSpeak = voice && message && enabled && mode !== "hidden";
   useEffect(() => {
-    if (!welcome || !voice || !loaded || mode !== "auto" || greeted.current)
-      return;
-    const timer = setTimeout(() => {
+    if (!canSpeak) return;
+    function read() {
       if (
         document.hidden ||
         !voiceEnabled() ||
-        location.hash ||
-        scrollY > 100 ||
-        document.querySelector("dialog[open]")
+        document.querySelector(
+          'dialog[open],#solutions[data-visible="true"]',
+        ) ||
+        message ===
+          document.querySelector<HTMLElement>("#solutions")?.dataset.guide ||
+        lastRead.current === message
       )
         return;
-      greeted.current = true;
       narrate(message);
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [welcome, message, voice, loaded, mode, narrate]);
+    }
+    const retry = (event: Event) => {
+      if (
+        !blocked ||
+        (event.target instanceof Element &&
+          event.target.closest("button,a,select,input"))
+      )
+        return;
+      lastRead.current = "";
+      read();
+    };
+    const timer = window.setTimeout(read, 180);
+    window.addEventListener("click", retry);
+    document.addEventListener("visibilitychange", read);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("click", retry);
+      document.removeEventListener("visibilitychange", read);
+    };
+  }, [canSpeak, message, narrate, blocked]);
   useEffect(() => {
     const hidden = () => {
-      if (document.hidden) stop();
+      if (document.hidden) {
+        lastRead.current = "";
+        stop();
+      }
     };
     document.addEventListener("visibilitychange", hidden);
     return () => document.removeEventListener("visibilitychange", hidden);
   }, []);
   function listen() {
-    rememberVoice(!speaking);
-    if (speaking) stop();
-    else {
-      greeted.current = true;
+    if (enabled && !blocked) {
+      rememberVoice(false);
+      stop();
+    } else {
+      rememberVoice(true);
       narrate(message);
     }
   }
   if (!message || mode === "hidden") return null;
+  const audible = enabled && !blocked;
+  const soundButton = (
+    <button
+      type="button"
+      className={expanded && !embedded ? s.sound : s.greeting}
+      aria-label={audible ? "Mute guide" : "Enable guide voice"}
+      onClick={listen}
+    >
+      {audible ? <Square size={13} /> : <Volume2 size={16} />}
+      {audible ? "Mute" : blocked ? "Hear guide" : "Unmute"}
+    </button>
+  );
   function toggle() {
-    stop();
     if (embedded) {
       setTyping(true);
       setMode("open");
@@ -355,33 +398,12 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
       aria-label="Tagveda guide"
       className={s.guide}
     >
-      {compact && !expanded && welcome && voice && (
-        <button className={s.greeting} onClick={listen}>
-          {speaking ? <Square size={14} /> : <Volume2 size={16} />}
-          {speaking ? "Mute me anytime" : "Hear welcome"}
-        </button>
-      )}
+      {(!expanded || embedded || !loaded) && voice && soundButton}
       {expanded && loaded && (
         <div hidden={embedded} className={s.bubble} id="guide-message">
           <div className={s.tools}>
             <strong>Tagveda guide</strong>
-            {voice && (
-              <button
-                type="button"
-                className={welcome || speaking ? s.sound : undefined}
-                aria-label={
-                  speaking
-                    ? "Mute guide"
-                    : welcome
-                      ? "Hear welcome"
-                      : "Read aloud"
-                }
-                onClick={listen}
-              >
-                {speaking ? <Square size={14} /> : <Volume2 size={16} />}
-                {speaking ? "Mute" : welcome ? "Listen" : null}
-              </button>
-            )}
+            {!embedded && voice && soundButton}
             <button type="button" aria-label="Minimise guide" onClick={toggle}>
               <Minus size={18} />
             </button>
@@ -399,7 +421,7 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
           <GuideText
             letter={letter}
             key={message}
-            text={message}
+            text={message.length > 190 ? message.split(". ")[0] + "." : message}
             done={finish}
           />
         </div>
@@ -417,7 +439,7 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
           <Avatar
             ready={ready}
             letter={letter}
-            talking={expanded && (typing || speaking)}
+            talking={speaking || (expanded && typing)}
           />
         )}
       </button>

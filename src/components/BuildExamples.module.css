@@ -1,0 +1,146 @@
+.layout,
+.faq,
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: clamp(22px, 3vw, 44px);
+}
+.layout {
+  margin-top: 34px;
+}
+.tabs {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.tabs button,
+.story h4,
+.story a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.tabs button {
+  border: 1px solid #d6dfeb;
+  border-radius: 15px;
+  padding: 18px 14px;
+  text-align: left;
+  background: white;
+  transition: transform 0.2s;
+  font-size: 17px;
+}
+.tabs button:hover {
+  transform: translateY(-2px);
+}
+.tabs button[aria-pressed="true"] {
+  background: #102c50;
+  color: #ffdc8a;
+}
+.story {
+  background: linear-gradient(135deg, #eef6ff, #fff 80%);
+  border: 1px solid #dae5f3;
+  border-radius: 26px;
+  padding: clamp(20px, 3vw, 42px);
+}
+.story h3 {
+  font-size: clamp(27px, 2.5vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+.story p,
+.faq details p {
+  font-size: 17px;
+  line-height: 1.65;
+  margin-top: 10px;
+  color: #394e67;
+}
+.story ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin: 26px 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.story li {
+  padding: 20px 15px;
+  background: #102c50;
+  color: white;
+  font-weight: 600;
+}
+.story b {
+  color: #ffdb7d;
+  display: block;
+  font-family: monospace;
+  margin-bottom: 6px;
+}
+.columns {
+  grid-template-columns: 1fr 1fr;
+}
+.story h4 {
+  font-size: 19px;
+}
+.story a {
+  margin-top: 24px;
+  color: #114b89;
+  width: fit-content;
+}
+.faq {
+  grid-template-columns: 2fr 3fr;
+  border-top: 1px solid #d8e1ea;
+}
+.faq details {
+  border-bottom: 1px solid #d8e1ea;
+  padding: 18px 0;
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(18px, 1.4vw, 22px);
+  font-weight: 650;
+}
+.faq summary:after {
+  content: "+";
+  font-size: 24px;
+  color: #966910;
+}
+.faq details[open] summary:after {
+  content: "−";
+}
+@media (max-width: 900px) {
+  .layout,
+  .faq {
+    grid-template-columns: 1fr;
+  }
+  .tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tabs button {
+    padding: 14px 8px;
+    font-size: 14px;
+    gap: 6px;
+  }
+}
+@media (max-width: 620px) {
+  .columns,
+  .story ol {
+    grid-template-columns: 1fr;
+  }
+  .story li {
+    padding: 12px;
+  }
+  .story b {
+    display: inline;
+    margin-right: 12px;
+  }
+  .story p,
+  .faq details p {
+    font-size: 16px;
+  }
+  .tabs button svg {
+    width: 16px;
+  }
+}

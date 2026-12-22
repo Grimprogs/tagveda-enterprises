@@ -1,142 +1,82 @@
 "use client";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Mouse, X, Maximize2 } from "lucide-react";
+import { ENGINEERING_PROJECTS } from "@/lib/site-data";
 import s from "./Laptop.module.css";
 
-const pages = [
-  ["ZTasks", "ztasks", 1280, 720],
-  ["Admin sign-in", "ztasks-admin", 1280, 720],
-  ["DevInterview.AI", "dev-interview-bot", 1280, 720],
-  ["UPRISE", "uprise-bot", 1360, 810],
-  ["Jan Connect", "jan-connect-tall", 1280, 2160],
-  ["Yogeshwar Dairy", "yogeshwar-dairy", 1360, 920],
-  ["Builder ID", "hac-builder-backend", 1280, 720],
-  ["SORT", "sort-literary-cms", 1280, 720],
-  ["Rang-E-Alfaz", "rang-e-alfaz", 1280, 720],
-] as const;
+export const sites = [
+  ["ztasks", "ZTasks"],
+  ["dev-interview-bot", "DevInterview.AI"],
+  ["uprise-bot", "UPRISE"],
+  ["jan-connect", "Jan Connect"],
+  ["yogeshwar-dairy", "Yogeshwar Dairy"],
+  ["hac-builder-backend", "Builder ID"],
+  ["sort-literary-cms", "SORT"],
+  ["rang-e-alfaz", "Rang-E-Alfaz"],
+  ["stock-analyzer", "Stock analyzer"],
+  ["notification-generator", "Notifications"],
+].map(([id, name]) => {
+  const item = ENGINEERING_PROJECTS.find((p) => p.id === id)!;
+  return {
+    ...item,
+    name,
+    embed: id === "rang-e-alfaz" ? undefined : item.liveUrl,
+  };
+});
 
-export function Laptop({
-  trigger,
-  chapter,
-  pause,
-}: {
-  trigger: React.RefObject<HTMLButtonElement | null>;
-  chapter: number;
-  pause: () => void;
-}) {
-  const modal = useRef<HTMLDialogElement>(null);
-  const screen = useRef<HTMLDivElement>(null);
-  const [current, select] = useState(0);
-  const [open, show] = useState(false);
-  function move(index: number, instant = false) {
-    const el = screen.current!;
-    const page = el.children[index] as HTMLElement;
-    el.scrollTo({
-      top: page.offsetTop,
-      behavior: instant ? "instant" : "auto",
-    });
-    select(index);
-  }
-  function launch() {
-    pause();
-    show(true);
-    modal.current!.showModal();
-    requestAnimationFrame(() => {
-      if (!screen.current) return;
-      move([0, 2, 3, 4][chapter], true);
-      screen.current.focus({ preventScroll: true });
-    });
-  }
+export function Laptop({ site }: { site: (typeof sites)[number] }) {
+  const [ready, load] = useState(false);
+  useEffect(() => {
+    if (site.id !== "dev-interview-bot") return;
+    // The editor scrolls its transcript into view at startup. Keep that scroll
+    // inside the laptop, relinquishing control immediately on user input.
+    const controller = new AbortController();
+    const options = { signal: controller.signal, passive: true };
+    const y = window.scrollY;
+    const release = () => controller.abort();
+    for (const event of [
+      "pointerdown",
+      "touchmove",
+      "keydown",
+      "wheel",
+      "resize",
+    ])
+      window.addEventListener(event, release, options);
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (Math.abs(window.scrollY - y) > 1)
+          window.scrollTo({ top: y, behavior: "instant" });
+      },
+      options,
+    );
+    const timeout = setTimeout(release, ready ? 1700 : 12000);
+    return () => {
+      clearTimeout(timeout);
+      release();
+    };
+  }, [site.id, ready]);
   return (
-    <>
-      <button ref={trigger} className={s.launch} onClick={launch}>
-        <Mouse size={17} />
-        Scroll projects
-      </button>
-      <dialog
-        ref={modal}
-        aria-label="Project laptop"
-        className={s.viewer}
-        onClose={() => show(false)}
-        onClick={(e) => {
-          if (e.target === modal.current) modal.current.close();
-        }}
-      >
-        <header>
-          <span>
-            {current + 1} / {pages.length}
-          </span>
-          <strong>{pages[current][0]}</strong>
-          <a
-            href={"/projects/" + pages[current][1] + ".jpg"}
-            aria-label="Full size screenshot"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Maximize2 size={18} />
-          </a>
-          <button
-            aria-label="Back to tour"
-            onClick={() => modal.current?.close()}
-          >
-            <X />
-          </button>
-        </header>
-        <div className={s.lid}>
-          {open && (
-            <div
-              className={s.screen}
-              role="region"
-              aria-label="Scroll project screenshots"
-              tabIndex={0}
-              ref={screen}
-              onScroll={(e) => {
-                const el = e.currentTarget;
-                const point = el.scrollTop + el.clientHeight / 2;
-                const index = Array.from(el.children).findIndex(
-                  (item) =>
-                    (item as HTMLElement).offsetTop + item.clientHeight > point,
-                );
-                if (index >= 0) select(index);
-              }}
-            >
-              {pages.map(([title, id, width, height]) => (
-                <Image
-                  key={id}
-                  src={"/projects/" + id + ".jpg"}
-                  width={width}
-                  height={height}
-                  alt={title + " screenshot"}
-                  unoptimized
-                />
-              ))}
-            </div>
-          )}
-        </div>
-        <div className={s.base} />
-        <footer>
-          <button
-            aria-label="Previous screenshot"
-            disabled={!current}
-            onClick={() => move(current - 1)}
-          >
-            <ChevronLeft />
-          </button>
-          <p>
-            Scroll or swipe inside the laptop
-            <br />
-            <small>Captured project screens</small>
-          </p>
-          <button
-            aria-label="Next screenshot"
-            disabled={current === pages.length - 1}
-            onClick={() => move(current + 1)}
-          >
-            <ChevronRight />
-          </button>
-        </footer>
-      </dialog>
-    </>
+    <div className={s.content}>
+      {(!ready || !site.embed) && (
+        <Image
+          src={site.previewImage!.replace(".webp", ".jpg")}
+          alt={site.name + " preview"}
+          fill
+          unoptimized
+        />
+      )}
+      {site.embed && (
+        <iframe
+          data-editor={site.id === "dev-interview-bot"}
+          title={site.name + " live website"}
+          src={site.embed}
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+          referrerPolicy="no-referrer"
+          onLoad={() => load(true)}
+          style={{ opacity: ready ? 1 : 0 }}
+        />
+      )}
+    </div>
   );
 }
