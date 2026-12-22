@@ -63,7 +63,7 @@ export function Header() {
           onClick={() => setOpen(false)}
         >
           <Image
-            src="/logo.png"
+            src="/mark.webp"
             alt=""
             width={54}
             height={54}

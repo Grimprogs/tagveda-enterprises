@@ -2,6 +2,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { UserRound, Volume2, Square, Minus, X } from "lucide-react";
+import { rememberVoice, voiceEnabled } from "./voice";
 import s from "./SiteGuide.module.css";
 
 export function Avatar({
@@ -274,18 +275,23 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
     },
     [],
   );
-  function listen() {
-    if (speaking) {
-      stop();
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(message);
-    utterance.lang = "en-IN";
-    utterance.rate = 0.98;
-    utterance.pitch = 1.06;
+  const welcome = message.startsWith("Hey! Welcome to Tagveda");
+  const greeted = useRef(false);
+  const narrate = useCallback((text: string) => {
+    const engine = window.speechSynthesis;
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = engine.getVoices().filter((v) => v.lang.startsWith("en"));
+    const best =
+      voices.find((v) => /natural|premium|enhanced/i.test(v.name)) ??
+      voices.find((v) => v.lang === "en-IN") ??
+      voices.find((v) => v.default);
+    if (best) utterance.voice = best;
+    utterance.lang = best?.lang ?? "en-IN";
+    utterance.rate = 1.06;
+    utterance.pitch = 1.12;
     letter.current = "";
     utterance.onboundary = (event) => {
-      letter.current = message[event.charIndex] || "";
+      letter.current = text[event.charIndex] || "";
     };
     speech.current = utterance;
     utterance.onend = utterance.onerror = () => {
@@ -295,7 +301,39 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
       }
     };
     setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
+    engine.speak(utterance);
+  }, []);
+  useEffect(() => {
+    if (!welcome || !voice || !loaded || mode !== "auto" || greeted.current)
+      return;
+    const timer = setTimeout(() => {
+      if (
+        document.hidden ||
+        !voiceEnabled() ||
+        location.hash ||
+        scrollY > 100 ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      greeted.current = true;
+      narrate(message);
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [welcome, message, voice, loaded, mode, narrate]);
+  useEffect(() => {
+    const hidden = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener("visibilitychange", hidden);
+    return () => document.removeEventListener("visibilitychange", hidden);
+  }, []);
+  function listen() {
+    rememberVoice(!speaking);
+    if (speaking) stop();
+    else {
+      greeted.current = true;
+      narrate(message);
+    }
   }
   if (!message || mode === "hidden") return null;
   function toggle() {
@@ -317,6 +355,12 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
       aria-label="Tagveda guide"
       className={s.guide}
     >
+      {compact && !expanded && welcome && voice && (
+        <button className={s.greeting} onClick={listen}>
+          {speaking ? <Square size={14} /> : <Volume2 size={16} />}
+          {speaking ? "Mute me anytime" : "Hear welcome"}
+        </button>
+      )}
       {expanded && loaded && (
         <div hidden={embedded} className={s.bubble} id="guide-message">
           <div className={s.tools}>
@@ -324,10 +368,18 @@ function GuideContent({ inline, path }: { inline: boolean; path: string }) {
             {voice && (
               <button
                 type="button"
-                aria-label={speaking ? "Stop reading" : "Read aloud"}
+                className={welcome || speaking ? s.sound : undefined}
+                aria-label={
+                  speaking
+                    ? "Mute guide"
+                    : welcome
+                      ? "Hear welcome"
+                      : "Read aloud"
+                }
                 onClick={listen}
               >
-                {speaking ? <Square size={15} /> : <Volume2 size={17} />}
+                {speaking ? <Square size={14} /> : <Volume2 size={16} />}
+                {speaking ? "Mute" : welcome ? "Listen" : null}
               </button>
             )}
             <button type="button" aria-label="Minimise guide" onClick={toggle}>

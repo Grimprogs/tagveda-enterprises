@@ -57,6 +57,14 @@ const cases = [
     "Queue large image uploads so the next registration can start while the previous photo is processed.",
     "https://goa-beige.vercel.app",
   ],
+  [
+    "Attendance",
+    "Previous role · Attendance and reporting",
+    "How can staff check people in on different phones and review attendance later?",
+    "Contributions included mobile check-in and a reporting dashboard so staff could see attendance patterns after each session.",
+    "The work covered scanner support for QR codes and barcodes across devices, persistent sessions and dashboard charts.",
+    "",
+  ],
 ];
 export function Leadership() {
   const [index, setIndex] = useState(0);
@@ -141,9 +149,11 @@ export function Leadership() {
             <div>
               <small>{topic}</small>
               <h3>{need}</h3>
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                Explore {name} <ArrowUpRight size={17} />
-              </a>
+              {url && (
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  Explore {name} <ArrowUpRight size={17} />
+                </a>
+              )}
             </div>
             <div>
               <h4>Product decision</h4>

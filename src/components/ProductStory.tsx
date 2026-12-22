@@ -27,7 +27,7 @@ export function ProductStory() {
         <div className={s.copy}>
           <div
             className={s.intro}
-            data-guide="Hi! I’m your Tagveda guide. Scroll to explore what we build and try our projects."
+            data-guide="Hey! Welcome to Tagveda! I’ll show you around. You can mute me anytime."
           >
             <p className={s.kicker}>Software studio · Navi Mumbai</p>
             <h1>

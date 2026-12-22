@@ -30,9 +30,13 @@ export function ProjectPreview({
         </span>
       </button>
     );
-  const visual = (
+  const visual = (full = false) => (
     <Image
-      src={src}
+      src={
+        full
+          ? src
+          : src.replace("/projects/", "/thumbs/").replace(".jpg", ".webp")
+      }
       alt={project.title + " preview"}
       width={1280}
       height={720}
@@ -53,7 +57,7 @@ export function ProjectPreview({
           dialog.current?.showModal();
         }}
       >
-        {visual}
+        {visual()}
         <Maximize2 className={s.expand} size={28} />
       </button>
       <dialog
@@ -74,7 +78,7 @@ export function ProjectPreview({
             <X />
           </button>
         </header>
-        {opened && visual}
+        {opened && visual(true)}
         <footer>
           <span>
             {project.liveUrl

@@ -218,22 +218,58 @@ function architecture(scene, part, metal, dark, gold) {
   return {
     root,
     camera,
-    animate(ch, step, t, x, y) {
+    animate(ch, step, t, x, y, ease) {
       const wave = Math.sin(t * Math.PI * 7);
       nodes.forEach(({ station, platform, stripe, designs, n }) => {
         const active = n === step;
-        station.scale.setScalar(active ? 1.09 : 0.91);
-        platform.rotation.y =
-          -0.35 + (active ? 0.44 * wave : 0.1 * wave) + x * 0.85;
+        const scale = station.scale.x;
+        station.scale.setScalar(scale + ((active ? 1.1 : 0.91) - scale) * ease);
+        platform.rotation.y = -0.35 + (active ? 0.19 * wave : 0) + x * 0.85;
         platform.rotation.x = 0.37 + y * 0.45;
-        station.position.y =
-          positions[n][1] + (active ? 0.08 * Math.sin(t * 23) : 0);
+        station.position.y = positions[n][1] + (active ? 0.04 * wave : 0);
         stripe.material = active ? sun : metal;
         designs.forEach((m, index) => {
           m.visible = index === ch;
         });
         const m = designs[ch];
-        m.position.y = active ? 0.055 * (1 + wave) : 0;
+        const pulse = active ? 0.5 + 0.5 * wave : 0;
+        const parts = m.children;
+        m.position.y = 0.06 * pulse;
+        if (ch === 0) {
+          if (n === 0) parts[2].position.z = 0.17 + 0.18 * pulse;
+          if (n === 1) parts[3].scale.setScalar(1 + 0.24 * pulse);
+          if (n === 2) parts[0].position.y = 0.57 + 0.25 * pulse;
+        }
+        if (ch === 1 && n === 3) parts[4].scale.y = 1 + pulse * 2;
+        if (ch === 2) {
+          if (n === 0)
+            for (let k = 2; k < 5; k++)
+              parts[k].position.y =
+                0.38 + (active ? 0.14 * Math.sin(t * 30 - k * 1.6) : 0);
+          if (n === 1) m.rotation.z = 0.12 * pulse;
+          if (n === 2)
+            parts.forEach((part, k) => {
+              part.position.y =
+                (k % 2 ? 0.05 : -0.12) +
+                Math.floor(k / 2) * (0.4 + 0.09 * pulse);
+            });
+          if (n === 3)
+            parts.forEach((bar, k) => {
+              if (k > 2 && k % 2)
+                bar.scale.x = active ? 0.86 + 0.14 * Math.cos(t * 19 + k) : 1;
+            });
+        }
+        if (ch === 3) {
+          if (n === 0) parts[4].scale.setScalar(1 + 0.32 * pulse);
+          if (n === 1) m.scale.setScalar(1 - 0.25 * pulse);
+          if (n === 2) parts[2].position.z = 0.24 + 0.2 * pulse;
+          if (n === 3)
+            parts.forEach((part, k) => {
+              if (k < 2) return;
+              part.userData.home ??= part.position.x;
+              part.position.x = part.userData.home + (active ? 0.1 * wave : 0);
+            });
+        }
         if (ch === 0 && n === 3)
           m.children.slice(2).forEach((bar, j) => {
             const h = [0.32, 0.51, 0.42, 0.76, 0.91][j];
@@ -294,17 +330,20 @@ function packages(ctx, t) {
   );
 }
 export function studio(el, sources, refresh) {
+  let targetX = 0,
+    targetY = 0,
+    last = 0;
   let x = 0,
     y = 0;
   function aim(dx, dy) {
-    x = dx;
-    y = dy;
+    targetX = dx;
+    targetY = dy;
   }
   const captures = sources.map((src) => {
     const img = new Image();
     img.decoding = "async";
     img.onload = refresh;
-    img.src = src;
+    img.dataset.src = src;
     return img;
   });
   let lastImage = null;
@@ -316,6 +355,7 @@ export function studio(el, sources, refresh) {
       return true;
     }
     const image = captures[Math.floor(i / 5)];
+    if (image && !image.src) image.src = image.dataset.src;
     if (image && image.naturalWidth) {
       if (image === lastImage) return false;
       ctx.drawImage(image, 0, 0, 960, 540);
@@ -442,6 +482,11 @@ export function studio(el, sources, refresh) {
     aim,
     draw(i, t, still) {
       if (still) aim(0, 0);
+      const now = performance.now(),
+        ease = still ? 1 : 1 - Math.exp(-(now - last) / 68);
+      last = now;
+      x += (targetX - x) * ease;
+      y += (targetY - y) * ease;
       const step = i % 5,
         ch = Math.floor(i / 5);
       rig.visible = step === 0;
@@ -469,8 +514,10 @@ export function studio(el, sources, refresh) {
       } else {
         el.dataset.phase = "architecture";
         el.dataset.screen = "stage-" + step;
-        graph.root.scale.setScalar(still ? 1 : 0.85 + 0.15 * smooth(t / 0.07));
-        graph.animate(ch, step - 1, t, x, y);
+        graph.root.scale.setScalar(
+          still || step !== 1 ? 1 : 0.85 + 0.15 * smooth(t / 0.07),
+        );
+        graph.animate(ch, step - 1, t, x, y, ease);
         renderer.render(scene, graph.camera);
       }
     },

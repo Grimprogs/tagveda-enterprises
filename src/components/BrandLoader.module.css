@@ -16,7 +16,7 @@
   pointer-events: none;
 }
 .intro[data-playing] {
-  animation: depart 1.45s both;
+  animation: depart 1.2s both;
 }
 .loading {
   min-height: 70svh;

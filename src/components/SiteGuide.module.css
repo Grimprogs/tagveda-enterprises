@@ -88,11 +88,11 @@
 }
 :global(
     body:has(
-        dialog[open],
-        [role="dialog"],
-        form:focus-within,
-        nav[data-open="true"]
-      )
+      dialog[open],
+      [role="dialog"],
+      form:focus-within,
+      nav[data-open="true"]
+    )
   )
   .guide {
   visibility: hidden;
@@ -256,4 +256,24 @@
   .guide[data-compact="true"] .bot[aria-expanded="true"] {
     width: 68px;
   }
+}
+.tools .sound,
+.greeting {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ffda81;
+  color: #071d37;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 24px;
+  padding: 0 12px;
+  width: auto;
+  pointer-events: auto;
+  min-height: 36px;
+}
+.greeting {
+  margin-right: 6px;
+  min-height: 42px;
 }

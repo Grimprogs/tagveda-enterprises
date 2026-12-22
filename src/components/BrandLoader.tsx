@@ -5,7 +5,7 @@ import styles from "./BrandLoader.module.css";
 const playOnce = `(function() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try {
-    if (sessionStorage.getItem('tagveda-intro')) return;
+    if (performance.getEntriesByType('navigation')[0]?.type !== 'reload' && sessionStorage.getItem('tagveda-intro')) return;
     sessionStorage.setItem('tagveda-intro','seen');
   } catch { /* Private browsing can disable session storage. */ }
   document.getElementById('tagveda-intro')?.setAttribute('data-playing','');
@@ -32,7 +32,7 @@ export function BrandLoader({ intro = false }: { intro?: boolean }) {
             ))}
             <div className={styles.face}>
               <Image
-                src="/logo.png"
+                src="/mark.webp"
                 alt=""
                 width={122}
                 height={122}

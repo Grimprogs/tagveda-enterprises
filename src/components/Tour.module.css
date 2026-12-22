@@ -441,7 +441,7 @@ section.tour:global(#solutions) {
   padding: 6px 12px;
   font-size: clamp(14px, 1.15vw, 20px);
   font-weight: 650;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.2s;
 }
 .nodes button[aria-pressed="true"] span,
 .nodes button:hover span {
@@ -459,7 +459,7 @@ section.tour:global(#solutions) {
     min-height: 56px;
   }
   .caption {
-    min-height: 215px;
+    min-height: 144px;
   }
   .header {
     flex-wrap: nowrap;

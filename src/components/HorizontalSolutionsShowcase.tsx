@@ -17,11 +17,13 @@ import {
   Maximize,
   Minimize,
 } from "lucide-react";
+import { Laptop } from "./Laptop";
 import { DashboardDemo } from "./DashboardDemo";
 import { Particles } from "./Particles";
 import { Avatar } from "./SiteGuide";
 import { ENGINEERING_PROJECTS } from "@/lib/site-data";
 import script from "./tour.json";
+import { rememberVoice, voiceEnabled } from "./voice";
 import s from "./Tour.module.css";
 
 import times from "./tourTimes.json";
@@ -64,6 +66,7 @@ export function HorizontalSolutionsShowcase() {
     [time, seek] = useState(0),
     [full, expand] = useState(false),
     [error, fail] = useState(false);
+  const browse = useRef<HTMLButtonElement>(null);
   const userPaused = useRef(false);
   const ready = useCallback(() => {}, []);
   const i = stepAt(time),
@@ -88,8 +91,16 @@ export function HorizontalSolutionsShowcase() {
       if (inside) {
         init(true);
         window.speechSynthesis?.cancel();
+        media.muted = !voiceEnabled();
+        mute(media.muted);
         if (!userPaused.current && !motion.matches && !media.ended)
-          media.play().catch(() => {});
+          media.play().catch((err) => {
+            if (!inside || err.name !== "NotAllowedError" || userPaused.current)
+              return;
+            media.muted = true;
+            mute(true);
+            media.play().catch(() => {});
+          });
       } else media.pause();
     }
     const resize = () => {
@@ -116,13 +127,14 @@ export function HorizontalSolutionsShowcase() {
       reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let model: ReturnType<typeof import("./tourModel").studio> | undefined,
       frame = 0,
+      settleUntil = 0,
       last = -100,
       disposed = false,
       previous = -1;
     function paint(now: number) {
       frame = 0;
       if (!model || disposed) return;
-      if (now - last >= (innerWidth < 700 ? 30 : 20) || media.paused) {
+      if (now - last >= (innerWidth < 700 ? 30 : 15) || media.paused) {
         const t = media.currentTime,
           j = stepAt(t),
           progress = (t - times[j]) / (times[j + 1] - times[j]);
@@ -139,7 +151,7 @@ export function HorizontalSolutionsShowcase() {
         last = now;
         el.dataset.loaded = "true";
       }
-      if (!media.paused && !media.ended) queue();
+      if ((!media.paused && !media.ended) || now < settleUntil) queue();
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -155,6 +167,7 @@ export function HorizontalSolutionsShowcase() {
     function point(e: PointerEvent) {
       if (reduced.matches) return;
       const r = scene.getBoundingClientRect();
+      settleUntil = performance.now() + 380;
       model?.aim(
         (e.clientX - r.left) / r.width - 0.5,
         (e.clientY - r.top) / r.height - 0.5,
@@ -162,6 +175,7 @@ export function HorizontalSolutionsShowcase() {
       queue();
     }
     function center() {
+      settleUntil = performance.now() + 380;
       model?.aim(0, 0);
       queue();
     }
@@ -212,6 +226,7 @@ export function HorizontalSolutionsShowcase() {
   }
   function sound() {
     const m = audio.current!;
+    rememberVoice(silent);
     m.muted = !silent;
     mute(!silent);
     if (silent) {
@@ -233,7 +248,7 @@ export function HorizontalSolutionsShowcase() {
         ref={audio}
         muted={silent}
         preload="none"
-        src="/tour/guide.mp3?v=4"
+        src="/tour/guide.mp3?v=5"
         onPlay={() => play(true)}
         onPause={() => play(false)}
         onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
@@ -297,6 +312,14 @@ export function HorizontalSolutionsShowcase() {
               <p>{script[i][1]}</p>
             </div>
             <div className={s.links}>
+              <Laptop
+                trigger={browse}
+                chapter={chapter}
+                pause={() => {
+                  userPaused.current = true;
+                  audio.current?.pause();
+                }}
+              />
               {chapter === 0 && (
                 <DashboardDemo
                   pause={() => {
@@ -321,17 +344,14 @@ export function HorizontalSolutionsShowcase() {
           <div className={s.scene}>
             <canvas ref={canvas} aria-hidden="true" />
             {photos && project && (
-              <a
+              <button
                 className={s.zoom}
-                aria-label={"Open full screenshot of " + project.title}
-                title="Open full screenshot"
-                href={screens[chapter]}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => audio.current?.pause()}
+                aria-label={"Explore screenshots starting with " + project.title}
+                title="Scroll through project screenshots"
+                onClick={() => browse.current?.click()}
               >
                 <Maximize size={16} />
-              </a>
+              </button>
             )}
             {!photos && (
               <div className={s.nodes} aria-label="Architecture steps">
@@ -422,7 +442,7 @@ export function HorizontalSolutionsShowcase() {
             </span>
             <button className={s.voice} aria-pressed={!silent} onClick={sound}>
               {silent ? <VolumeX /> : <Volume2 />}
-              {silent ? "Play with voice" : "Voice on"}
+              {silent ? "Play with voice" : "Mute"}
             </button>
             <button
               className={s.full}
