@@ -149,6 +149,48 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     reelImages: ["/projects/ztasks.jpg", "/projects/ztasks-admin.jpg"],
   },
   {
+    id: "fitsync",
+    title: "FitSync",
+    subtitle: "Adaptive Fitness Coaching & Multi-Tenant Gym Platform",
+    category: "Full-Stack & SaaS",
+    summary:
+      "Multi-tenant personal fitness coaching and gym platform with adaptive workout and nutrition tracking, buddy challenges, coach workspaces, and Gemini AI insights.",
+    stack: ["Next.js 15", "TypeScript", "Supabase RLS", "Gemini AI"],
+    architecture: {
+      summary:
+        "Multi-tenant Next.js App Router PWA backed by Supabase Postgres RLS, adaptive fitness/nutrition engines, and Gemini AI coaching.",
+      nodes: [
+        { label: "Next.js PWA", detail: "Member & coach portals", tier: "client" },
+        { label: "Adaptive Engine", detail: "Workouts, nutrition & habits", tier: "api" },
+        { label: "Gemini AI Coach", detail: "Cached AI insights & plans", tier: "ai" },
+        { label: "Supabase RLS", detail: "Multi-tenant Postgres & Auth", tier: "data" },
+      ],
+    },
+    liveUrl: "https://fitsync-chi-ten.vercel.app",
+    githubUrl: "https://github.com/Anii5123/FitSync",
+  },
+  {
+    id: "smartcrm",
+    title: "SmartCRM",
+    subtitle: "Multi-Tenant AI Real Estate CRM",
+    category: "Full-Stack & SaaS",
+    summary:
+      "Multi-tenant AI-assisted CRM for real estate agencies with lead scoring, deal pipelines, property showcases, follow-up automation, and PII-redacted Gemini intelligence.",
+    stack: ["Next.js 15", "TypeScript", "Supabase RLS", "Gemini AI"],
+    architecture: {
+      summary:
+        "Multi-tenant Next.js App Router CRM with Supabase RLS isolation, automated follow-up rules, and PII-redacted Gemini AI scoring.",
+      nodes: [
+        { label: "CRM Workspace", detail: "Leads, deals & property UI", tier: "client" },
+        { label: "Pipeline & Rules", detail: "Scoring, tasks & automation", tier: "api" },
+        { label: "Gemini AI Guard", detail: "PII-redacted drafts & summaries", tier: "ai" },
+        { label: "Supabase RLS", detail: "Tenant-isolated Postgres", tier: "data" },
+      ],
+    },
+    liveUrl: "https://smartcrm-six.vercel.app",
+    githubUrl: "https://github.com/Anii5123/SmartCRM",
+  },
+  {
     id: "dev-interview-bot",
     title: "DevInterview.AI",
     subtitle: "3D Avatar Voice-to-Voice Interview Simulator",
