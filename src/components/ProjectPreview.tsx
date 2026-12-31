@@ -16,6 +16,66 @@ export function ProjectPreview({
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, setOpened] = useState(false);
   const src = project.previewImage?.replace(".webp", ".jpg");
+  if (!src && project.liveUrl)
+    return (
+      <>
+        <button
+          type="button"
+          className={s.tile + " " + s.liveTile}
+          aria-label={"Open live website preview for " + project.title}
+          onClick={() => {
+            setOpened(true);
+            dialog.current?.showModal();
+          }}
+        >
+          <div className={s.browserBar}>
+            <span /><span /><span />
+            <small>{new URL(project.liveUrl).hostname}</small>
+          </div>
+          <iframe
+            className={s.liveFrame}
+            src={project.liveUrl}
+            title={project.title + " live website preview"}
+            loading="lazy"
+            tabIndex={-1}
+            sandbox="allow-scripts allow-same-origin"
+          />
+          <Maximize2 className={s.expand} size={28} />
+        </button>
+        <dialog
+          className={s.dialog + " " + s.liveDialog}
+          ref={dialog}
+          onClose={() => setOpened(false)}
+          aria-label={project.title + " live website"}
+          onClick={(e) => {
+            if (e.target === dialog.current) dialog.current.close();
+          }}
+        >
+          <header>
+            <strong>{project.title} · Live preview</strong>
+            <button aria-label="Close project preview" onClick={() => dialog.current?.close()}>
+              <X />
+            </button>
+          </header>
+          {opened && (
+            <iframe
+              className={s.fullLiveFrame}
+              src={project.liveUrl}
+              title={project.title + " live website"}
+              loading="lazy"
+              allow="clipboard-read; clipboard-write"
+              sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
+            />
+          )}
+          <footer>
+            <span>Live website preview · interact where embedding is permitted</span>
+            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+              Open full website <ArrowUpRight size={16} />
+            </a>
+          </footer>
+        </dialog>
+      </>
+    );
   if (!src)
     return (
       <button
